@@ -105,15 +105,21 @@ jobs:
           git init -q
           git -c user.email=ci@localhost -c user.name=ci add -A
           git -c user.email=ci@localhost -c user.name=ci commit -qm "ci snapshot"
+      - name: Detect secrets
+        working-directory: ${{ github.workspace }}
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks:v8 \
+            dir /repo \
+            --config /repo/.github/gitleaks.toml \
+            --redact \
+            --verbose
       - uses: astral-sh/setup-uv@v4
         with:
           enable-cache: true
       - run: uv sync --frozen --group dev
       - run: uvx pip-audit
-      - name: Detect secrets
-        uses: gitleaks/gitleaks-action@v2
-        with:
-          config-path: .github/gitleaks.toml
 
   frontend:
     runs-on: ubuntu-latest

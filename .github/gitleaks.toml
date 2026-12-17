@@ -1,8 +1,14 @@
 title = "gitleaks config — Apix (relations-platform)"
 
+[extend]
+useDefault = true
+
 [allowlist]
-  description = "Faux positifs autorisés (exemples de démo non sensibles)"
+  description = "Faux positifs autorisés (exemples de démo non sensibles et lockfiles)"
   paths = [
     '''config/runtime/runtime\.dev\.yaml''',
     '''\.env\.example''',
+    '''backend/uv\.lock''',
+    '''frontend/pnpm-lock\.yaml''',
+    '''\.venv/''',
   ]
