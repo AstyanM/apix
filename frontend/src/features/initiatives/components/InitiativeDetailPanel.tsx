@@ -44,7 +44,7 @@ export function InitiativeDetailPanel({
   );
 
   return (
-    <div className="stack" aria-label="Détail du projet">
+    <div className="stack" aria-label="Project details">
       <div className="row">
         <Badge tone={detail.status === "archived" ? "danger" : "info"}>
           {detail.status_label}
@@ -76,51 +76,51 @@ export function InitiativeDetailPanel({
       {/* Origine claire et simple */}
       <div className="card-muted stack-xs">
         <div className="text-secondary">
-          Proposé par <strong>{detail.created_by_name}</strong> le{" "}
+          Proposed by <strong>{detail.created_by_name}</strong> on{" "}
           {formatDateTime(detail.created_at)}
           {detail.co_initiators.length > 0 ? (
             <span>
               {" "}
-              · Avec <strong>{detail.co_initiators.join(", ")}</strong>
+              · With <strong>{detail.co_initiators.join(", ")}</strong>
             </span>
           ) : null}
         </div>
         {detail.validated_by_name ? (
           <small className="muted">
-            Validé par {detail.validated_by_name} le {formatDateTime(detail.validated_at)}
-            {detail.validation_comment ? ` : « ${detail.validation_comment} »` : ""}
+            Approved by {detail.validated_by_name} on {formatDateTime(detail.validated_at)}
+            {detail.validation_comment ? `: "${detail.validation_comment}"` : ""}
           </small>
         ) : null}
         <PaternityCertificate detail={detail} />
       </div>
 
       <div className="stack-xs">
-        <strong>En bref</strong>
+        <strong>Summary</strong>
         <p className="mb-0">{detail.public_summary}</p>
       </div>
 
       <div className="stack-xs">
-        <strong>Détails</strong>
+        <strong>Details</strong>
         {detail.is_summary_redacted ? (
           <Alert tone="warn">
-            Les détails de ce projet sont réservés aux membres autorisés.
+            Full details of this project are restricted to authorized members.
           </Alert>
         ) : detail.full_description ? (
           <p className="mb-0">{detail.full_description}</p>
         ) : (
-          <p className="muted mb-0">Aucune précision supplémentaire.</p>
+          <p className="muted mb-0">No additional details.</p>
         )}
       </div>
 
       {detail.archive_reason ? (
         <Alert tone="error">
-          <strong>Raison de l&apos;archivage :</strong> {detail.archive_reason}
+          <strong>Archive reason:</strong> {detail.archive_reason}
         </Alert>
       ) : null}
 
       {detail.skills.length > 0 ? (
         <div className="stack-xs">
-          <strong>Compétences clés ({detail.skills.length})</strong>
+          <strong>Key skills ({detail.skills.length})</strong>
           <div className="row">
             {detail.skills.map((sk) => (
               <Badge key={sk}>{sk}</Badge>
@@ -130,7 +130,7 @@ export function InitiativeDetailPanel({
       ) : null}
 
       <div className="stack-xs">
-        <strong>Équipe ({detail.members.length})</strong>
+        <strong>Team ({detail.members.length})</strong>
         <ul className="unstyled-list">
           {detail.members.map((m) => (
             <li key={`${m.user_id}-${m.role}`} className="row-between card-muted">
@@ -149,30 +149,30 @@ export function InitiativeDetailPanel({
 
       {detail.links.length > 0 ? (
         <div className="stack-xs">
-          <strong>Projets liés</strong>
+          <strong>Linked projects</strong>
           <ul className="clean-list">
             {detail.links.map((lnk) => (
               <li key={lnk.id}>
-                <Badge tone="info">{lnk.link_type}</Badge> « {lnk.source_title} » → «{" "}
-                {lnk.target_title} »{lnk.notes ? ` (${lnk.notes})` : ""}
+                <Badge tone="info">{lnk.link_type}</Badge> &ldquo;{lnk.source_title}&rdquo; → &ldquo;
+                {lnk.target_title}&rdquo;{lnk.notes ? ` (${lnk.notes})` : ""}
               </li>
             ))}
           </ul>
         </div>
       ) : null}
 
-      {/* Regard extérieur */}
+      {/* Critical friend */}
       {criticalFriendEnabled ? (
         <div className="card-muted stack-sm no-print">
           <div className="row-between">
-            <strong>Demander un regard extérieur</strong>
+            <strong>Request external review</strong>
             <button
               type="button"
               className="btn-sm"
               onClick={() => onLoadCriticalFriends(detail.id)}
             >
               <Icon name="sparkles" size={14} />
-              <span>Proposer des collègues</span>
+              <span>Suggest colleagues</span>
             </button>
           </div>
           {criticalFriends.length > 0 ? (
@@ -184,7 +184,7 @@ export function InitiativeDetailPanel({
                     <div className="stack-xs">
                       <div className="row">
                         <strong>{cf.full_name}</strong>
-                        <Badge tone="amber">Autre équipe</Badge>
+                        <Badge tone="amber">Other team</Badge>
                       </div>
                       <small className="muted">
                         {cf.job_title ? `${cf.job_title} · ` : ""}
@@ -201,25 +201,25 @@ export function InitiativeDetailPanel({
                     </div>
                   </div>
                   <a
-                    href={`mailto:${cf.email}?subject=${encodeURIComponent(`Avis sur le projet : ${detail.title}`)}`}
+                    href={`mailto:${cf.email}?subject=${encodeURIComponent(`Review request for project: ${detail.title}`)}`}
                     className="btn-link btn-sm"
                   >
                     <Icon name="mail" size={13} />
-                    <span>Inviter</span>
+                    <span>Invite</span>
                   </a>
                 </div>
               ))}
             </div>
           ) : (
             <small className="muted">
-              Identifie jusqu&apos;à 3 collègues d&apos;autres équipes avec des compétences
-              complémentaires pour enrichir le projet.
+              Finds up to 3 colleagues from other departments with complementary skills to review and
+              enrich the project.
             </small>
           )}
         </div>
       ) : null}
 
-      {/* Actions sur le projet */}
+      {/* Project actions */}
       {canEdit ? (
         <div className="stack-sm no-print">
           <form
@@ -229,30 +229,30 @@ export function InitiativeDetailPanel({
               onChangeStatus(detail.id, nextStatus, archiveReason);
             }}
           >
-            <strong>Mettre à jour le statut</strong>
+            <strong>Update status</strong>
             <select
-              aria-label="Nouveau statut"
+              aria-label="New status"
               value={nextStatus}
               onChange={(e) => setNextStatus(e.target.value as InitiativeStatus)}
             >
-              <option value="idea">Idée</option>
-              <option value="scoping">En cadrage</option>
-              <option value="in_progress">En cours</option>
-              <option value="deployed">Déployé</option>
-              <option value="archived">Archivé (raison demandée)</option>
+              <option value="idea">Idea</option>
+              <option value="scoping">Scoping</option>
+              <option value="in_progress">In progress</option>
+              <option value="deployed">Deployed</option>
+              <option value="archived">Archived (reason required)</option>
             </select>
             {nextStatus === "archived" ? (
               <input
                 type="text"
                 required
-                placeholder="Pourquoi ce projet est-il archivé ?"
+                placeholder="Why is this project being archived?"
                 value={archiveReason}
                 onChange={(e) => setArchiveReason(e.target.value)}
               />
             ) : null}
             <div>
               <button type="submit" className="btn-sm primary">
-                Enregistrer
+                Save
               </button>
             </div>
           </form>
@@ -267,14 +267,14 @@ export function InitiativeDetailPanel({
                 }
               }}
             >
-              <strong>Rassembler avec un autre projet</strong>
+              <strong>Merge with another project</strong>
               <select
-                aria-label="Projet cible de fusion"
+                aria-label="Target project for merge"
                 value={mergeTargetId}
                 onChange={(e) => setMergeTargetId(e.target.value)}
                 required
               >
-                <option value="">Choisir le projet cible…</option>
+                <option value="">Choose target project…</option>
                 {mergeTargets.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title} ({t.status_label})
@@ -283,13 +283,13 @@ export function InitiativeDetailPanel({
               </select>
               <input
                 type="text"
-                placeholder="Commentaire (optionnel)"
+                placeholder="Notes (optional)"
                 value={mergeNotes}
                 onChange={(e) => setMergeNotes(e.target.value)}
               />
               <div>
                 <button type="submit" className="btn-sm">
-                  Fusionner les deux projets
+                  Merge projects
                 </button>
               </div>
             </form>

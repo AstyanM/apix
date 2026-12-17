@@ -215,8 +215,8 @@ export function useInitiatives() {
       setSelectedDetail(created);
       setNotice(
         created.status === "pending_validation"
-          ? `Idée « ${created.title} » enregistrée (paternité horodatée) et envoyée en file de validation manager.`
-          : `Initiative « ${created.title} » publiée (statut : ${created.status_label}).`,
+          ? `Idea "${created.title}" saved (timestamped authorship) and sent to the manager approval queue.`
+          : `Initiative "${created.title}" published (status: ${created.status_label}).`,
       );
       await loadList();
     } catch (err) {
@@ -245,7 +245,7 @@ export function useInitiatives() {
           archive_reason: archiveReason ?? null,
         });
         setSelectedDetail(updated);
-        setNotice(`Statut mis à jour : ${updated.status_label}.`);
+        setNotice(`Status updated: ${updated.status_label}.`);
         await loadList();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -262,7 +262,7 @@ export function useInitiatives() {
         const merged = await initiativesService.merge(sourceId, targetId, notes.trim() || null);
         setSelectedDetail(merged);
         setNotice(
-          `Fusion effectuée dans « ${merged.title} ». La paternité initiale a été conservée en co-initiateur.`,
+          `Merged into "${merged.title}". Original authorship was preserved as co-initiator.`,
         );
         await loadList();
       } catch (err) {

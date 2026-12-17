@@ -42,12 +42,12 @@ export function PaternityCertificate({ detail }: PaternityCertificateProps) {
   if (!fingerprint) return null;
 
   const utcStamp = formatDateTimeUtc(detail.created_at);
-  const proofText = `Antériorité certifiée · ${detail.created_by_name} · ${utcStamp} UTC · ${fingerprint.short}`;
+  const proofText = `Certified authorship · ${detail.created_by_name} · ${utcStamp} UTC · ${fingerprint.short}`;
 
   return (
     <div className="row-between no-print">
-      <small className="muted" title={`Empreinte de vérification : ${fingerprint.full}`}>
-        Date de dépôt certifiée ({utcStamp} UTC)
+      <small className="muted" title={`Verification fingerprint: ${fingerprint.full}`}>
+        Certified submission date ({utcStamp} UTC)
       </small>
       <button
         type="button"
@@ -55,7 +55,7 @@ export function PaternityCertificate({ detail }: PaternityCertificateProps) {
         onClick={() => void copy(proofText)}
       >
         <Icon name={copied ? "check" : "copy"} size={12} />
-        <span>{copied ? "Preuve copiée" : "Copier la preuve"}</span>
+        <span>{copied ? "Proof copied" : "Copy proof"}</span>
       </button>
     </div>
   );

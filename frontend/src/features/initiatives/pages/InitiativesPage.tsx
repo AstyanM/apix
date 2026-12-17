@@ -64,9 +64,9 @@ export function InitiativesPage() {
     <div className="stack">
       <header className="page-header">
         <div>
-          <h1>Projets &amp; Idées</h1>
+          <h1>Projects &amp; Ideas</h1>
           <p className="page-subtitle">
-            Découvrez les projets en cours, évitez les doublons et proposez vos idées.
+            Discover ongoing projects, avoid duplicates, and submit your ideas.
           </p>
         </div>
         <button
@@ -75,7 +75,7 @@ export function InitiativesPage() {
           onClick={() => vm.setShowCreate((v) => !v)}
         >
           <Icon name={vm.showCreate ? "x" : "plus"} size={16} />
-          <span>{vm.showCreate ? "Fermer le formulaire" : "Déposer une idée / un projet"}</span>
+          <span>{vm.showCreate ? "Close form" : "Submit an idea / project"}</span>
         </button>
       </header>
 
@@ -123,28 +123,28 @@ export function InitiativesPage() {
         </div>
       ) : null}
 
-      {/* Barre de filtres compacte synchronisée avec l'URL */}
-      <section className="card card-compact filters-bar" aria-label="Filtres du catalogue">
+      {/* Compact URL-synced filter bar */}
+      <section className="card card-compact filters-bar" aria-label="Catalog filters">
         <div className="filters-bar-row">
           <div className="grow">
             <label htmlFor="init-search" className="sr-only">
-              Recherche texte (respecte l&apos;ACL)
+              Text search (ACL-aware)
             </label>
             <input
               id="init-search"
               type="search"
-              placeholder="Rechercher un projet par titre, mot-clé ou résumé…"
+              placeholder="Search projects by title, keyword, or summary…"
               value={vm.searchFilter}
               onChange={(e) => vm.setSearchFilter(e.target.value)}
             />
           </div>
           <select
-            aria-label="Filtrer par département"
+            aria-label="Filter by department"
             className="filters-bar-select"
             value={vm.departmentFilter}
             onChange={(e) => vm.setDepartmentFilter(e.target.value)}
           >
-            <option value="">Tous les départements</option>
+            <option value="">All departments</option>
             {vm.departments.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
@@ -152,12 +152,12 @@ export function InitiativesPage() {
             ))}
           </select>
           <select
-            aria-label="Filtrer par visibilité"
+            aria-label="Filter by visibility"
             className="filters-bar-select"
             value={vm.visibilityFilter}
             onChange={(e) => vm.setVisibilityFilter(e.target.value)}
           >
-            <option value="">Toutes visibilités</option>
+            <option value="">All visibilities</option>
             {config.allowed_visibility_levels.map((v) => (
               <option key={v} value={v}>
                 {visibilityLabel(v)}
@@ -175,19 +175,19 @@ export function InitiativesPage() {
                 vm.setVisibilityFilter("");
               }}
             >
-              Réinitialiser
+              Reset
             </button>
           ) : null}
         </div>
 
-        <div className="filter-pills" role="group" aria-label="Filtrer par statut">
+        <div className="filter-pills" role="group" aria-label="Filter by status">
           <button
             type="button"
             className="filter-pill"
             aria-pressed={vm.statusFilter === ""}
             onClick={() => vm.setStatusFilter("")}
           >
-            Tous
+            All
           </button>
           {ALL_STATUSES.map((st) => (
             <button
@@ -204,15 +204,15 @@ export function InitiativesPage() {
       </section>
 
       {vm.loading ? (
-        <SkeletonList count={4} label="Chargement du catalogue d'initiatives…" />
+        <SkeletonList count={4} label="Loading initiatives catalog…" />
       ) : vm.items.length === 0 ? (
         <p className="card-muted muted">
-          Aucune initiative visible ne correspond à ces filtres.
+          No visible initiatives match these filters.
         </p>
       ) : (
         <div className="stack-sm">
           <small className="muted" aria-live="polite">
-            <span className="mono">{vm.items.length}</span> projet(s) affiché(s)
+            <span className="mono">{vm.items.length}</span> project(s) shown
           </small>
           <div className="grid-2">
             {vm.items.map((it) => {
@@ -239,14 +239,14 @@ export function InitiativesPage() {
 
                     {it.is_summary_redacted ? (
                       <small className="text-warn">
-                        <Icon name="lock-open" size={12} /> Description détaillée masquée
-                        (habilitation requise).
+                        <Icon name="lock-open" size={12} /> Full description hidden
+                        (clearance required).
                       </small>
                     ) : null}
 
                     {it.archive_reason ? (
                       <small className="text-danger">
-                        Motif d&apos;archivage : {it.archive_reason}
+                        Archive reason: {it.archive_reason}
                       </small>
                     ) : null}
 
@@ -262,7 +262,7 @@ export function InitiativesPage() {
 
                   <div className="row-between initiative-card-footer">
                     <small className="muted">
-                      Par <strong>{it.created_by_name}</strong> · {formatDate(it.created_at)}
+                      By <strong>{it.created_by_name}</strong> · {formatDate(it.created_at)}
                       {it.co_initiators.length > 0
                         ? ` · +${it.co_initiators.length} co-init.`
                         : ""}
@@ -274,7 +274,7 @@ export function InitiativesPage() {
                       className="btn-sm"
                       onClick={() => void vm.openDetail(it.id)}
                     >
-                      <span>Ouvrir la fiche</span>
+                      <span>View details</span>
                       <Icon name="arrow-right" size={13} />
                     </button>
                   </div>
@@ -288,10 +288,10 @@ export function InitiativesPage() {
       {/* Tiroir latéral droit accessible (reste dans le contexte du catalogue, fermeture Échap) */}
       <Drawer
         open={vm.selectedDetail !== null}
-        title={vm.selectedDetail?.title ?? "Fiche projet"}
+        title={vm.selectedDetail?.title ?? "Project details"}
         subtitle={
           vm.selectedDetail
-            ? `${vm.selectedDetail.department_name} · Proposé par ${vm.selectedDetail.created_by_name}`
+            ? `${vm.selectedDetail.department_name} · Proposed by ${vm.selectedDetail.created_by_name}`
             : undefined
         }
         headerActions={
@@ -299,10 +299,10 @@ export function InitiativesPage() {
             type="button"
             className="btn-sm ghost"
             onClick={() => window.print()}
-            title="Imprimer ou exporter en PDF"
+            title="Print or export to PDF"
           >
             <Icon name="printer" size={15} />
-            <span>Imprimer</span>
+            <span>Print</span>
           </button>
         }
         onClose={vm.closeDetail}

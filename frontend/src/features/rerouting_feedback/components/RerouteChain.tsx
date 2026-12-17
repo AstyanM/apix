@@ -62,8 +62,8 @@ export function RerouteChain({
 
   return (
     <div className="card-muted stack">
-      <strong>Parcours de la question (chaîne de rerouting) :</strong>
-      <div className="reroute-chain" role="list" aria-label="Chaîne de redirection">
+      <strong>Question routing path (rerouting chain):</strong>
+      <div className="reroute-chain" role="list" aria-label="Rerouting chain">
         {steps.map((step, idx) => {
           const next = steps[idx + 1];
           return (
@@ -75,7 +75,7 @@ export function RerouteChain({
                 <span className="reroute-step-name">{step.name}</span>
                 {step.dept ? <span className="reroute-step-dept">{step.dept}</span> : null}
                 {step.isFinal ? (
-                  <span className="reroute-final-check" aria-label="Référent final">
+                  <span className="reroute-final-check" aria-label="Final referent">
                     ✓
                   </span>
                 ) : null}
@@ -83,7 +83,7 @@ export function RerouteChain({
               {next ? (
                 <div className="reroute-arrow" aria-hidden="true">
                   <span className="reroute-arrow-line">──▶</span>
-                  {next.reason ? <span>« {next.reason} »</span> : null}
+                  {next.reason ? <span>&ldquo;{next.reason}&rdquo;</span> : null}
                 </div>
               ) : null}
             </Fragment>
@@ -93,8 +93,8 @@ export function RerouteChain({
       <div className="reroute-saved-badge">
         <Badge tone="ok">
           {savedRebounds > 0
-            ? `−${savedRebounds} rebond${savedRebounds > 1 ? "s" : ""} économisé${savedRebounds > 1 ? "s" : ""} pour le prochain collègue`
-            : "1 redirection mémorisée pour le prochain collègue"}
+            ? `−${savedRebounds} hop${savedRebounds > 1 ? "s" : ""} saved for the next colleague`
+            : "1 reroute remembered for the next colleague"}
         </Badge>
       </div>
       <small className="muted">

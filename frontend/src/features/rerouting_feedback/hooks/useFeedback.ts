@@ -94,7 +94,7 @@ export function useFeedback() {
           resolution_attachment_ref: attachmentRef.trim() || null,
         });
         setDetailsById((prev) => ({ ...prev, [questionId]: updated }));
-        setNotice("Statut et compte-rendu enregistrés.");
+        setNotice("Status and resolution summary saved.");
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -108,7 +108,7 @@ export function useFeedback() {
       setError(null);
       setNotice(null);
       if (!toUserId) {
-        setError("Sélectionnez le nouveau référent.");
+        setError("Select the new referent.");
         return;
       }
       try {
@@ -118,7 +118,7 @@ export function useFeedback() {
         });
         setDetailsById((prev) => ({ ...prev, [questionId]: updated }));
         setNotice(
-          `Redirection enregistrée vers ${updated.final_referent_name ?? "le nouveau référent"}. Le scoring des prochaines requêtes en tiendra compte automatiquement.`,
+          `Reroute recorded to ${updated.final_referent_name ?? "the new referent"}. Future search scoring will factor this in automatically.`,
         );
         await loadAll();
       } catch (err) {
@@ -147,7 +147,7 @@ export function useFeedback() {
       setError(null);
       try {
         await feedbackService.feedbackSolicitation(solicitationId, wasUseful);
-        setNotice("Retour d'utilité enregistré.");
+        setNotice("Usefulness feedback saved.");
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));

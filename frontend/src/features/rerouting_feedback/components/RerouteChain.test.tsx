@@ -40,10 +40,10 @@ describe("RerouteChain", () => {
     expect(screen.getByText("Karim Hadj")).toBeInTheDocument();
     expect(screen.getByText("Nadia Benali")).toBeInTheDocument();
     expect(screen.getByText("Julien Mercier")).toBeInTheDocument();
-    // 3 étapes → 1 rebond économisé (steps.length - 2 = 1)
-    expect(screen.getByText(/−1 rebond économisé/)).toBeInTheDocument();
-    // Vérifie que les flèches sont bien intercalées entre les étapes (step, arrow, step, arrow, step)
-    const chain = screen.getByRole("list", { name: "Chaîne de redirection" });
+    // 3 steps → 1 hop saved (steps.length - 2 = 1)
+    expect(screen.getByText(/−1 hop saved/)).toBeInTheDocument();
+    // Ensure arrows are interleaved between steps (step, arrow, step, arrow, step)
+    const chain = screen.getByRole("list", { name: "Rerouting chain" });
     const classes = Array.from(chain.children).map((el) => el.className);
     expect(classes).toEqual([
       "reroute-step",
@@ -57,7 +57,7 @@ describe("RerouteChain", () => {
   it("avoids displaying -0 for a single-hop reroute", () => {
     render(<RerouteChain reroutes={sampleReroutes.slice(0, 1)} finalReferentName="Nadia Benali" />);
     expect(screen.queryByText(/−0/)).not.toBeInTheDocument();
-    expect(screen.getByText(/1 redirection mémorisée/)).toBeInTheDocument();
+    expect(screen.getByText(/1 reroute remembered/)).toBeInTheDocument();
   });
 
   it("renders nothing when there are no reroutes", () => {

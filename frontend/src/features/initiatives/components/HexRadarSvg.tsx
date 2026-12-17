@@ -58,7 +58,7 @@ export function HexRadarSvg({
       className="hex-radar-svg"
       viewBox={`0 0 ${CX * 2} ${CY * 2}`}
       role="img"
-      aria-label="Radar hexagonal anti-doublons"
+      aria-label="Hexagonal duplicate & synergy radar"
     >
       <polygon
         points={hexRingPoints(R_MAX)}
@@ -102,7 +102,7 @@ export function HexRadarSvg({
             strokeWidth="1.2"
             onClick={() => onInspect(p.match.initiative_id)}
           >
-            <title>{`${p.match.title} (${Math.round(p.match.similarity_score * 100)}%) · ${p.match.status_label}${p.isArchived ? " (archivé)" : ""}`}</title>
+            <title>{`${p.match.title} (${Math.round(p.match.similarity_score * 100)}%) · ${p.match.status_label}${p.isArchived ? " (archived)" : ""}`}</title>
           </circle>
           {p.isArchived ? (
             <text x={p.x} y={p.y - 9} textAnchor="middle" fontSize="7" fill="#64748b">
@@ -114,7 +114,7 @@ export function HexRadarSvg({
 
       <circle cx={CX} cy={CY} r="3" fill="#1E293B" />
       <text x={CX} y={CY + 14} textAnchor="middle" fontSize="7" fill="#475467">
-        Votre brouillon
+        Your draft
       </text>
     </svg>
   );

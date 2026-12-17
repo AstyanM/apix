@@ -59,35 +59,35 @@ export function QuestionFeedbackCard({
             <Badge tone="danger">
               <Icon name="lock" size={12} />
               <span>
-                Restreinte
+                Restricted
                 {question.allowed_group_codes.length > 0
                   ? ` (${question.allowed_group_codes.join(", ")})`
                   : ""}
               </span>
             </Badge>
           ) : null}
-          {question.is_private_ephemeral ? <Badge tone="warn">Privée</Badge> : null}
+          {question.is_private_ephemeral ? <Badge tone="warn">Private</Badge> : null}
           <Badge tone={question.status === "resolved" ? "ok" : "warn"}>
             {questionStatusLabel(question.status)}
           </Badge>
-          {question.is_expired ? <Badge tone="danger">Expirée</Badge> : null}
+          {question.is_expired ? <Badge tone="danger">Expired</Badge> : null}
           {question.is_temporary && !question.is_expired ? (
-            <Badge tone="warn">Expire le {formatDate(question.expires_at)}</Badge>
+            <Badge tone="warn">Expires {formatDate(question.expires_at)}</Badge>
           ) : null}
         </div>
       </div>
 
       <small className="muted">
-        Demandeur : {question.author_name ?? "-"} · Référent actuel :{" "}
-        <strong>{question.final_referent_name ?? "-"}</strong> · Créée le{" "}
-        {formatDate(question.created_at)} · Utilité : {question.usefulness_score}
-        {question.reroute_count > 0 ? ` · ${question.reroute_count} redirection(s)` : ""}
+        Requester: {question.author_name ?? "-"} · Current referent:{" "}
+        <strong>{question.final_referent_name ?? "-"}</strong> · Created{" "}
+        {formatDate(question.created_at)} · Usefulness: {question.usefulness_score}
+        {question.reroute_count > 0 ? ` · ${question.reroute_count} reroute(s)` : ""}
       </small>
 
       {question.resolution_notes || question.resolution_links.length > 0 ? (
         <blockquote className="resolution-quote stack-xs">
           <small className="muted">
-            <strong>Compte-rendu libre</strong>
+            <strong>Resolution summary</strong>
           </small>
           {question.resolution_notes ? <p className="mb-0">{question.resolution_notes}</p> : null}
           {question.resolution_links.length > 0 ? (
@@ -101,7 +101,7 @@ export function QuestionFeedbackCard({
           ) : null}
           {question.resolution_attachment_ref ? (
             <small className="muted">
-              Pièce jointe : <span className="mono">{question.resolution_attachment_ref}</span>
+              Attachment: <span className="mono">{question.resolution_attachment_ref}</span>
             </small>
           ) : null}
         </blockquote>
@@ -121,10 +121,10 @@ export function QuestionFeedbackCard({
               <Icon name="check" size={14} />
               <span>
                 {showResolve
-                  ? "Fermer la clôture"
+                  ? "Close resolution"
                   : question.status === "resolved"
-                    ? "Modifier le compte-rendu"
-                    : "Marquer résolu"}
+                    ? "Edit summary"
+                    : "Mark resolved"}
               </span>
             </button>
           ) : null}
@@ -141,22 +141,22 @@ export function QuestionFeedbackCard({
               <Icon name="reroute" size={14} />
               <span>
                 {showReroute
-                  ? "Annuler"
+                  ? "Cancel"
                   : isAuthor
-                    ? "Pas le bon référent"
-                    : "Rediriger vers un collègue"}
+                    ? "Wrong referent"
+                    : "Reroute to a colleague"}
               </span>
             </button>
           ) : null}
 
           {question.reroute_count > 0 ? (
             <button type="button" className="btn-sm ghost" onClick={() => onLoadDetail(question.id)}>
-              Voir les redirections ({question.reroute_count})
+              View rerouting ({question.reroute_count})
             </button>
           ) : null}
         </div>
 
-        {/* Pas de vote Utile / Pas utile sur ses propres questions ; re-cliquer retire le vote */}
+        {/* No self-voting; clicking again removes the vote */}
         {!isAuthor ? (
           <div className="row">
             <button
@@ -164,28 +164,28 @@ export function QuestionFeedbackCard({
               aria-pressed={question.my_vote === true}
               title={
                 question.my_vote === true
-                  ? "Cliquer à nouveau pour retirer votre vote"
-                  : "Marquer comme utile"
+                  ? "Click again to remove your vote"
+                  : "Mark as useful"
               }
               className={question.my_vote === true ? "primary btn-sm" : "btn-sm"}
               onClick={() => onVote(question.id, true)}
             >
               <Icon name="thumbs-up" size={13} />
-              <span>Utile</span>
+              <span>Useful</span>
             </button>
             <button
               type="button"
               aria-pressed={question.my_vote === false}
               title={
                 question.my_vote === false
-                  ? "Cliquer à nouveau pour retirer votre vote"
-                  : "Marquer comme pas utile"
+                  ? "Click again to remove your vote"
+                  : "Mark as not useful"
               }
               className={question.my_vote === false ? "danger btn-sm" : "btn-sm"}
               onClick={() => onVote(question.id, false)}
             >
               <Icon name="thumbs-down" size={13} />
-              <span>Pas utile</span>
+              <span>Not useful</span>
             </button>
           </div>
         ) : null}
@@ -210,30 +210,30 @@ export function QuestionFeedbackCard({
             setShowResolve(false);
           }}
         >
-          <strong>Clôture (réservée au demandeur, compte-rendu optionnel)</strong>
+          <strong>Close question (author only, summary optional)</strong>
           <label className="field">
-            <span>Statut</span>
+            <span>Status</span>
             <select
               value={status}
               onChange={(e) =>
                 setStatus(e.target.value as "resolved" | "unresolved" | "unknown")
               }
             >
-              <option value="resolved">Résolu</option>
-              <option value="unresolved">Non résolu</option>
-              <option value="unknown">Ne sait pas</option>
+              <option value="resolved">Resolved</option>
+              <option value="unresolved">Unresolved</option>
+              <option value="unknown">Unknown</option>
             </select>
           </label>
           <label className="field">
-            <span>Compte-rendu libre (optionnel, non retraité automatiquement)</span>
+            <span>Free-form summary (optional, not automatically reprocessed)</span>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Quelques phrases utiles pour le prochain collègue…"
+              placeholder="A few helpful notes for the next colleague…"
             />
           </label>
           <label className="field">
-            <span>Liens associés (un par ligne, https:// uniquement)</span>
+            <span>Related links (one per line, https:// only)</span>
             <textarea
               rows={2}
               value={linksRaw}
@@ -242,20 +242,20 @@ export function QuestionFeedbackCard({
             />
           </label>
           <label className="field">
-            <span>Référence pièce jointe / capture (optionnel)</span>
+            <span>Attachment / screenshot reference (optional)</span>
             <input
               type="text"
               value={attachmentRef}
               onChange={(e) => setAttachmentRef(e.target.value)}
-              placeholder="Ex : procedure-mtls-v2.pdf"
+              placeholder="e.g. procedure-mtls-v2.pdf"
             />
           </label>
           <div className="row">
             <button type="submit" className="primary btn-sm">
-              Enregistrer la clôture
+              Save resolution
             </button>
             <button type="button" className="btn-sm" onClick={() => setShowResolve(false)}>
-              Annuler
+              Cancel
             </button>
           </div>
         </form>
@@ -272,11 +272,11 @@ export function QuestionFeedbackCard({
             setRerouteReason("");
           }}
         >
-          <strong>Rediriger vers le bon référent</strong>
+          <strong>Reroute to the right referent</strong>
           <label className="field">
-            <span>Nouveau référent</span>
+            <span>New referent</span>
             <select value={toUserId} onChange={(e) => setToUserId(e.target.value)} required>
-              <option value="">Choisir un collègue…</option>
+              <option value="">Choose a colleague…</option>
               {candidates.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name} · {u.job_title ?? u.role} ({u.department_name})
@@ -285,20 +285,20 @@ export function QuestionFeedbackCard({
             </select>
           </label>
           <label className="field">
-            <span>Motif de redirection (optionnel)</span>
+            <span>Reroute reason (optional)</span>
             <input
               type="text"
               value={rerouteReason}
               onChange={(e) => setRerouteReason(e.target.value)}
-              placeholder="Ex : Géré plutôt par l'équipe PKI"
+              placeholder="e.g. Handled by the PKI team"
             />
           </label>
           <div className="row">
             <button type="submit" className="primary btn-sm">
-              Confirmer la redirection
+              Confirm reroute
             </button>
             <button type="button" className="btn-sm" onClick={() => setShowReroute(false)}>
-              Annuler
+              Cancel
             </button>
           </div>
         </form>

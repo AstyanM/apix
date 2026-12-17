@@ -46,25 +46,25 @@ export function FeedbackPage() {
     <div className="stack">
       <header className="page-header">
         <div>
-          <h1>Mes échanges</h1>
+          <h1>My exchanges</h1>
           <p className="page-subtitle">
-            Suivez vos questions, ajoutez un court résumé une fois résolues ou orientez un collègue
-            vers la bonne personne.
+            Track your questions, add a short summary once resolved, or reroute a colleague to the
+            right person.
           </p>
         </div>
       </header>
 
-      <section className="grid-3" aria-label="Synthèse personnelle de vos échanges">
+      <section className="grid-3" aria-label="Personal exchange summary">
         <div className="card-kpi">
-          <span className="card-kpi-label">Ouvertes à clôturer</span>
+          <span className="card-kpi-label">Open to close</span>
           <span className="card-kpi-value">{openMineCount}</span>
         </div>
         <div className="card-kpi">
-          <span className="card-kpi-label">Qui me sont adressées</span>
+          <span className="card-kpi-label">Addressed to me</span>
           <span className="card-kpi-value">{targetedCount}</span>
         </div>
         <div className="card-kpi">
-          <span className="card-kpi-label">Résolues</span>
+          <span className="card-kpi-label">Resolved</span>
           <span className="card-kpi-value">{resolvedCount}</span>
         </div>
       </section>
@@ -72,7 +72,7 @@ export function FeedbackPage() {
       <div
         className="tabs"
         role="tablist"
-        aria-label="Vues des échanges"
+        aria-label="Exchange views"
         onKeyDown={(e) => handleTablistKeyDown(e, FEEDBACK_TABS, fb.tab, fb.setTab)}
       >
         <button
@@ -81,7 +81,7 @@ export function FeedbackPage() {
           aria-selected={fb.tab === "mine"}
           onClick={() => fb.setTab("mine")}
         >
-          Mes questions posées ({fb.myQuestions.length})
+          My asked questions ({fb.myQuestions.length})
         </button>
         <button
           type="button"
@@ -89,7 +89,7 @@ export function FeedbackPage() {
           aria-selected={fb.tab === "targeted"}
           onClick={() => fb.setTab("targeted")}
         >
-          Qui me sont adressées ({fb.targetedQuestions.length})
+          Addressed to me ({fb.targetedQuestions.length})
         </button>
         <button
           type="button"
@@ -97,17 +97,17 @@ export function FeedbackPage() {
           aria-selected={fb.tab === "solicitations"}
           onClick={() => fb.setTab("solicitations")}
         >
-          Historique ({fb.solicitations.length})
+          History ({fb.solicitations.length})
         </button>
       </div>
 
       {fb.error ? <Alert tone="error">{fb.error}</Alert> : null}
 
       {fb.loading ? (
-        <SkeletonList count={3} label="Chargement de vos échanges…" />
+        <SkeletonList count={3} label="Loading your exchanges…" />
       ) : fb.tab === "mine" ? (
         fb.myQuestions.length === 0 ? (
-          <p className="card-muted muted">Vous n&apos;avez pas encore posé de question.</p>
+          <p className="card-muted muted">You have not asked any questions yet.</p>
         ) : (
           fb.myQuestions.map((q) => (
             <QuestionFeedbackCard
@@ -126,7 +126,7 @@ export function FeedbackPage() {
         )
       ) : fb.tab === "targeted" ? (
         fb.targetedQuestions.length === 0 ? (
-          <p className="card-muted muted">Aucune question ne vous est actuellement assignée.</p>
+          <p className="card-muted muted">No questions are currently assigned to you.</p>
         ) : (
           fb.targetedQuestions.map((q) => (
             <QuestionFeedbackCard
@@ -146,21 +146,21 @@ export function FeedbackPage() {
       ) : (
         <div className="stack-sm">
           <Alert tone="info">
-            Les noms sont automatiquement anonymisés après{" "}
-            <strong>{config.solicitation_nominative_ttl_days} jours</strong> (RGPD / CSE).
+            Names are automatically anonymized after{" "}
+            <strong>{config.solicitation_nominative_ttl_days} days</strong> (GDPR / Works Council).
           </Alert>
           <div className="card card-compact table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Date</th>
-                  <th>Sens</th>
-                  <th>Interlocuteur</th>
-                  <th>Sujet</th>
-                  <th>Priorité</th>
-                  <th>Canal</th>
-                  <th>Statut</th>
-                  <th>Utile ?</th>
+                  <th>Direction</th>
+                  <th>Peer</th>
+                  <th>Topic</th>
+                  <th>Priority</th>
+                  <th>Channel</th>
+                  <th>Status</th>
+                  <th>Useful?</th>
                 </tr>
               </thead>
               <tbody>
@@ -169,15 +169,15 @@ export function FeedbackPage() {
                     <td className="mono">{formatDate(sol.created_at)}</td>
                     <td>
                       <Badge tone={sol.direction === "sent" ? "info" : "neutral"}>
-                        {sol.direction === "sent" ? "Envoyée" : "Reçue"}
+                        {sol.direction === "sent" ? "Sent" : "Received"}
                       </Badge>
                     </td>
                     <td>
                       {sol.direction === "sent"
-                        ? (sol.target_name ?? "Anonymisé")
-                        : (sol.requester_name ?? "Anonymisé")}
+                        ? (sol.target_name ?? "Anonymized")
+                        : (sol.requester_name ?? "Anonymized")}
                     </td>
-                    <td>{sol.question_text ?? "Mise en relation directe"}</td>
+                    <td>{sol.question_text ?? "Direct outreach"}</td>
                     <td>{urgencyLabel(sol.urgency_level)}</td>
                     <td className="mono">{sol.channel}</td>
                     <td>{questionStatusLabel(sol.status)}</td>
@@ -189,22 +189,22 @@ export function FeedbackPage() {
                             className={sol.was_useful === true ? "primary btn-sm" : "btn-sm"}
                             onClick={() => void fb.rateSolicitation(sol.id, true)}
                           >
-                            Oui
+                            Yes
                           </button>
                           <button
                             type="button"
                             className={sol.was_useful === false ? "danger btn-sm" : "btn-sm"}
                             onClick={() => void fb.rateSolicitation(sol.id, false)}
                           >
-                            Non
+                            No
                           </button>
                         </div>
                       ) : sol.was_useful === null ? (
                         "-"
                       ) : sol.was_useful ? (
-                        "Oui"
+                        "Yes"
                       ) : (
-                        "Non"
+                        "No"
                       )}
                     </td>
                   </tr>

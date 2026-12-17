@@ -17,14 +17,14 @@ function getRadarStatus(
   loading: boolean,
   similarity: SimilarityCheckResponse | null,
 ): { label: string; tone: BadgeTone } {
-  if (loading) return { label: "Analyse…", tone: "info" };
-  if (!similarity) return { label: "En attente de saisie", tone: "neutral" };
-  if (similarity.duplicates.length > 0) return { label: "Doublon probable", tone: "danger" };
-  if (similarity.synergies.length > 0) return { label: "Synergie détectée", tone: "warn" };
-  return { label: "Champ libre", tone: "ok" };
+  if (loading) return { label: "Analyzing…", tone: "info" };
+  if (!similarity) return { label: "Waiting for input", tone: "neutral" };
+  if (similarity.duplicates.length > 0) return { label: "Probable duplicate", tone: "danger" };
+  if (similarity.synergies.length > 0) return { label: "Synergy detected", tone: "warn" };
+  return { label: "Clear path", tone: "ok" };
 }
 
-/** Panneau latéral sticky temps réel affichant les doublons (> 85 %) et synergies (70–85 %). */
+/** Sticky real-time side panel displaying duplicates (> 85%) and synergies (70–85%). */
 export function SimilarityRadar({
   similarity,
   loading,
@@ -37,16 +37,16 @@ export function SimilarityRadar({
   return (
     <aside
       className="card stack-sm radar-sticky"
-      aria-label="Radar anti-doublons temps réel"
+      aria-label="Real-time duplicate & synergy radar"
       aria-live="polite"
     >
       <div className="row-between">
-        <h3>Radar doublons &amp; synergies</h3>
+        <h3>Duplicate &amp; synergy radar</h3>
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
       <small className="muted">
-        Détection automatique parmi les projets actifs et archivés. Doublon : &gt;{" "}
-        {formatPercent(duplicateThreshold)} · Synergie : {formatPercent(synergyThreshold)} à{" "}
+        Automatic scan across active and archived projects. Duplicate: &gt;{" "}
+        {formatPercent(duplicateThreshold)} · Synergy: {formatPercent(synergyThreshold)} to{" "}
         {formatPercent(duplicateThreshold)}.
       </small>
 
@@ -62,8 +62,8 @@ export function SimilarityRadar({
           <div className="row-center">
             <small className="muted">
               <span className="legend-dot-danger">●</span> &gt;{formatPercent(duplicateThreshold)}{" "}
-              doublon · <span className="legend-dot-amber">●</span>{" "}
-              {formatPercent(synergyThreshold)}–{formatPercent(duplicateThreshold)} synergie
+              duplicate · <span className="legend-dot-amber">●</span>{" "}
+              {formatPercent(synergyThreshold)}–{formatPercent(duplicateThreshold)} synergy
             </small>
           </div>
         </div>
@@ -71,20 +71,20 @@ export function SimilarityRadar({
 
       {!loading && !similarity ? (
         <p className="card-muted muted mb-0">
-          Commencez à saisir un titre et un résumé pour détecter les initiatives proches.
+          Start typing a title and summary to detect related initiatives.
         </p>
       ) : null}
 
       {similarity && similarity.duplicates.length === 0 && similarity.synergies.length === 0 ? (
         <Alert tone="ok">
-          Aucun doublon ni synergie forte détecté parmi les projets qui vous sont accessibles.
+          No duplicates or strong synergies detected among projects accessible to you.
         </Alert>
       ) : null}
 
       {similarity && similarity.duplicates.length > 0 ? (
         <div className="stack-sm">
           <strong className="text-danger">
-            Doublons probables ({similarity.duplicates.length})
+            Probable duplicates ({similarity.duplicates.length})
           </strong>
           {similarity.duplicates.map((m) => (
             <div key={m.initiative_id} className="card-muted stack-xs">
@@ -95,16 +95,16 @@ export function SimilarityRadar({
               {m.status === "archived" ? (
                 <Badge tone="danger">
                   <Icon name="alert" size={12} />
-                  <span>Déjà tenté et abandonné (voir le motif)</span>
+                  <span>Previously attempted &amp; abandoned (see reason)</span>
                 </Badge>
               ) : null}
               <small className="muted">
-                {m.status_label} · {m.department_name} · Auteur : {m.created_by_name} (
+                {m.status_label} · {m.department_name} · Author: {m.created_by_name} (
                 {formatDate(m.created_at)})
               </small>
               <p className="mb-0">{m.public_summary}</p>
               {m.archive_reason ? (
-                <small className="text-danger">Motif d&apos;archivage : {m.archive_reason}</small>
+                <small className="text-danger">Archive reason: {m.archive_reason}</small>
               ) : null}
               <div>
                 <button
@@ -112,7 +112,7 @@ export function SimilarityRadar({
                   className="btn-sm"
                   onClick={() => onInspect(m.initiative_id)}
                 >
-                  Voir la fiche
+                  View details
                 </button>
               </div>
             </div>
@@ -123,7 +123,7 @@ export function SimilarityRadar({
       {similarity && similarity.synergies.length > 0 ? (
         <div className="stack-sm">
           <strong className="text-warn">
-            Synergies potentielles ({similarity.synergies.length})
+            Potential synergies ({similarity.synergies.length})
           </strong>
           {similarity.synergies.map((m) => (
             <div key={m.initiative_id} className="card-muted stack-xs">
@@ -132,7 +132,7 @@ export function SimilarityRadar({
                 <Badge tone="warn">{formatPercent(m.similarity_score)}</Badge>
               </div>
               <small className="muted">
-                {m.status_label} · {m.department_name} · Auteur : {m.created_by_name}
+                {m.status_label} · {m.department_name} · Author: {m.created_by_name}
               </small>
               <p className="mb-0">{m.public_summary}</p>
               <div>
@@ -141,7 +141,7 @@ export function SimilarityRadar({
                   className="btn-sm"
                   onClick={() => onInspect(m.initiative_id)}
                 >
-                  Voir la fiche
+                  View details
                 </button>
               </div>
             </div>
