@@ -8,17 +8,17 @@ interface RuntimeConfigVisualizerProps {
 
 const ROLE_ORDER: UserRole[] = ["intern", "employee", "expert", "manager", "director", "admin"];
 const ROLE_LABELS: Record<UserRole, string> = {
-  intern: "Stagiaire",
-  employee: "Collaborateur",
+  intern: "Intern",
+  employee: "Employee",
   expert: "Expert",
   manager: "Manager",
-  director: "Directeur",
-  admin: "Administrateur",
+  director: "Director",
+  admin: "Administrator",
 };
 const URGENCY_LABELS: Record<UrgencyLevel, string> = {
-  normal: "Normale",
-  high: "Prioritaire",
-  critical: "Critique",
+  normal: "Normal",
+  high: "Priority",
+  critical: "Critical",
 };
 
 interface ParsedRoleUrgencyRule {
@@ -38,7 +38,7 @@ function readNumber(obj: Record<string, unknown> | null, key: string, fallback: 
 }
 
 function formatWeightPercent(weight: number): string {
-  return `${Math.round(weight * 100)} %`;
+  return `${Math.round(weight * 100)}%`;
 }
 
 function parseRoleUrgencyRules(
@@ -93,56 +93,56 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
 
   return (
     <div className="stack">
-      {/* Synthèse rapide */}
+      {/* Quick summary */}
       <div className="gov-tiles">
         <div className="gov-tile">
-          <span className="gov-tile-label">Authentification</span>
+          <span className="gov-tile-label">Authentication</span>
           <span className="gov-tile-value">{config.auth_mode}</span>
         </div>
         <div className="gov-tile">
-          <span className="gov-tile-label">Validation des idées</span>
+          <span className="gov-tile-label">Idea approval</span>
           <span className="gov-tile-value">
             <Badge tone={config.manager_validation_required ? "ok" : "neutral"}>
-              {config.manager_validation_required ? "Par le manager" : "Directe"}
+              {config.manager_validation_required ? "Manager approval" : "Direct"}
             </Badge>
           </span>
         </div>
         <div className="gov-tile">
-          <span className="gov-tile-label">Conservation nominative</span>
-          <span className="gov-tile-value">{config.solicitation_nominative_ttl_days} jours</span>
+          <span className="gov-tile-label">Nominative retention</span>
+          <span className="gov-tile-value">{config.solicitation_nominative_ttl_days} days</span>
         </div>
         <div className="gov-tile">
-          <span className="gov-tile-label">Cooldown Focus</span>
+          <span className="gov-tile-label">Focus cooldown</span>
           <span className="gov-tile-value">
-            {config.focus_cooldown_days > 0 ? `${config.focus_cooldown_days} jours` : "Aucun"}
+            {config.focus_cooldown_days > 0 ? `${config.focus_cooldown_days} days` : "None"}
           </span>
         </div>
         <div className="gov-tile">
-          <span className="gov-tile-label">Classements individuels</span>
+          <span className="gov-tile-label">Individual rankings</span>
           <span className="gov-tile-value">
             <Badge tone={exposeIndividualRankings ? "warn" : "ok"}>
-              {exposeIndividualRankings ? "Activé" : "Désactivé"}
+              {exposeIndividualRankings ? "Enabled" : "Disabled"}
             </Badge>
           </span>
         </div>
       </div>
 
-      {/* Détails de gouvernance repliables pour alléger la page */}
+      {/* Collapsible governance details */}
       <details>
-        <summary>Droits d&apos;urgence, mode Focus et pondérations de recherche</summary>
+        <summary>Urgency permissions, Focus mode &amp; search weights</summary>
         <div className="stack mt-3">
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Rôle</th>
+                  <th>Role</th>
                   {urgencyLevels.map((u) => (
                     <th key={u} className="text-center">
                       {URGENCY_LABELS[u]}
                     </th>
                   ))}
-                  <th className="text-center">Écart max</th>
-                  <th>Mode Focus max</th>
+                  <th className="text-center">Max delta</th>
+                  <th>Max Focus duration</th>
                 </tr>
               </thead>
               <tbody>
@@ -157,11 +157,11 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
                         return (
                           <td key={u} className="text-center">
                             {allowed ? (
-                              <span className="matrix-ok" aria-label="Autorisé">
+                              <span className="matrix-ok" aria-label="Allowed">
                                 ✓
                               </span>
                             ) : (
-                              <span className="matrix-deny" aria-label="Refusé">
+                              <span className="matrix-deny" aria-label="Denied">
                                 ✕
                               </span>
                             )}
@@ -176,7 +176,7 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
                       <td>
                         <div className="progress-inline-cell">
                           <progress className="apix-progress" value={days} max={maxFocus} />
-                          <span className="mono">{days} j</span>
+                          <span className="mono">{days}d</span>
                         </div>
                       </td>
                     </tr>
@@ -188,9 +188,9 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
 
           <div className="grid-2">
             <div className="card-muted stack-xs">
-              <strong>Recherche hybride</strong>
+              <strong>Hybrid search</strong>
               <div className="bar-row">
-                <span className="bar-row-label">Sémantique</span>
+                <span className="bar-row-label">Semantic</span>
                 <progress
                   className="apix-progress"
                   value={Math.round(vectorWeight * 100)}
@@ -199,7 +199,7 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
                 <span className="bar-value">{formatWeightPercent(vectorWeight)}</span>
               </div>
               <div className="bar-row">
-                <span className="bar-row-label">Mots-clés</span>
+                <span className="bar-row-label">Lexical</span>
                 <progress
                   className="apix-progress apix-progress-amber"
                   value={Math.round(lexicalWeight * 100)}
@@ -210,9 +210,9 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
             </div>
 
             <div className="card-muted stack-xs">
-              <strong>Sources du profil</strong>
+              <strong>Profile sources</strong>
               <div className="bar-row">
-                <span className="bar-row-label">Projets</span>
+                <span className="bar-row-label">Projects</span>
                 <progress
                   className="apix-progress"
                   value={Math.round(initiativesWeight * 100)}
@@ -221,7 +221,7 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
                 <span className="bar-value">{formatWeightPercent(initiativesWeight)}</span>
               </div>
               <div className="bar-row">
-                <span className="bar-row-label">Compétences</span>
+                <span className="bar-row-label">Skills</span>
                 <progress
                   className="apix-progress apix-progress-amber"
                   value={Math.round(skillsWeight * 100)}
@@ -230,7 +230,7 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
                 <span className="bar-value">{formatWeightPercent(skillsWeight)}</span>
               </div>
               <div className="bar-row">
-                <span className="bar-row-label">Fiche de poste</span>
+                <span className="bar-row-label">Job description</span>
                 <progress
                   className="apix-progress apix-progress-slate"
                   value={Math.round(jobWeight * 100)}
@@ -243,10 +243,10 @@ export function RuntimeConfigVisualizer({ activeConfig }: RuntimeConfigVisualize
         </div>
       </details>
 
-      {/* Export JSON technique replié */}
+      {/* Collapsible technical JSON export */}
       <details>
-        <summary>Paramètres techniques complets (JSON)</summary>
-        <small className="mono muted">Empreinte : {activeConfig.runtime_config_hash}</small>
+        <summary>Full technical parameters (JSON)</summary>
+        <small className="mono muted">Fingerprint: {activeConfig.runtime_config_hash}</small>
         <pre className="code-block mt-2">
           {JSON.stringify({ runtime: activeConfig.runtime, build: activeConfig.build }, null, 2)}
         </pre>

@@ -89,7 +89,7 @@ export function ManagerPage() {
       });
       setIdeaSimById((prev) => ({ ...prev, [idea.id]: res }));
     } catch {
-      push("Impossible de vérifier les doublons pour cette idée.", "error");
+      push("Unable to check duplicates for this idea.", "error");
     } finally {
       setSimCheckingId(null);
     }
@@ -131,10 +131,9 @@ export function ManagerPage() {
     <div className="stack">
       <header className="page-header no-print">
         <div>
-          <h1>Espace Manager</h1>
+          <h1>Manager Workspace</h1>
           <p className="page-subtitle">
-            Validez les idées, gérez les fiches de poste, accueillez vos équipes et préparez les
-            départs.
+            Approve ideas, manage job descriptions, onboard team members, and prepare handovers.
           </p>
         </div>
       </header>
@@ -142,7 +141,7 @@ export function ManagerPage() {
       <div
         className="tabs no-print"
         role="tablist"
-        aria-label="Sections manager"
+        aria-label="Manager sections"
         onKeyDown={(e) => handleTablistKeyDown(e, visibleTabs, vm.tab, vm.setTab)}
       >
         {showIdeasTab ? (
@@ -152,7 +151,7 @@ export function ManagerPage() {
             aria-selected={vm.tab === "ideas"}
             onClick={() => vm.setTab("ideas")}
           >
-            File de validation ({vm.pendingIdeas.length})
+            Approval queue ({vm.pendingIdeas.length})
           </button>
         ) : null}
         <button
@@ -161,7 +160,7 @@ export function ManagerPage() {
           aria-selected={vm.tab === "jobs"}
           onClick={() => vm.setTab("jobs")}
         >
-          Fiches de poste ({vm.jobs.length})
+          Job descriptions ({vm.jobs.length})
         </button>
         <button
           type="button"
@@ -169,7 +168,7 @@ export function ManagerPage() {
           aria-selected={vm.tab === "team"}
           onClick={() => vm.setTab("team")}
         >
-          Équipe &amp; Onboarding ({vm.users.length})
+          Team &amp; Onboarding ({vm.users.length})
         </button>
         <button
           type="button"
@@ -177,26 +176,26 @@ export function ManagerPage() {
           aria-selected={vm.tab === "handover"}
           onClick={() => vm.setTab("handover")}
         >
-          Kit de passation
+          Handover kit
         </button>
       </div>
 
       {vm.error ? <Alert tone="error">{vm.error}</Alert> : null}
 
       {vm.loading ? (
-        <SkeletonList count={3} label="Chargement de l'espace manager…" />
+        <SkeletonList count={3} label="Loading manager workspace…" />
       ) : vm.tab === "ideas" ? (
         <section className="stack">
           <small className="muted">
-            Workflow runtime :{" "}
+            Runtime workflow:{" "}
             <strong>
               {config.manager_validation_required
-                ? "Validation manager obligatoire"
-                : "Base ouverte (validation désactivée)"}
+                ? "Manager approval required"
+                : "Open base (approval disabled)"}
             </strong>
           </small>
           {vm.pendingIdeas.length === 0 ? (
-            <p className="card-muted muted">Aucune idée en attente de validation.</p>
+            <p className="card-muted muted">No ideas pending approval.</p>
           ) : (
             vm.pendingIdeas.map((idea) => {
               const sim = ideaSimById[idea.id];
@@ -206,8 +205,8 @@ export function ManagerPage() {
                     <div className="stack-xs">
                       <h3>{idea.title}</h3>
                       <small className="muted">
-                        Initiateur : <strong>{idea.created_by_name}</strong> ({idea.department_name}
-                        ) · Déposée le {formatDate(idea.created_at)}
+                        Initiator: <strong>{idea.created_by_name}</strong> ({idea.department_name}
+                        ) · Submitted {formatDate(idea.created_at)}
                       </small>
                     </div>
                     <div className="row">
@@ -220,7 +219,7 @@ export function ManagerPage() {
                       >
                         <Icon name="search" size={13} />
                         <span>
-                          {simCheckingId === idea.id ? "Analyse…" : "Doublons potentiels ?"}
+                          {simCheckingId === idea.id ? "Scanning…" : "Potential duplicates?"}
                         </span>
                       </button>
                     </div>
@@ -234,19 +233,19 @@ export function ManagerPage() {
                     <div className="card-muted stack-xs">
                       {sim.duplicates.length === 0 && sim.synergies.length === 0 ? (
                         <small className="text-ok">
-                          Aucun doublon ni synergie forte détecté sur vos droits ACL.
+                          No duplicates or strong synergies detected under your ACL permissions.
                         </small>
                       ) : (
                         <>
                           <div className="row">
                             {sim.duplicates.length > 0 ? (
                               <Badge tone="danger">
-                                {sim.duplicates.length} doublon(s) probable(s)
+                                {sim.duplicates.length} probable duplicate(s)
                               </Badge>
                             ) : null}
                             {sim.synergies.length > 0 ? (
                               <Badge tone="warn">
-                                {sim.synergies.length} synergie(s) potentielle(s)
+                                {sim.synergies.length} potential synergy(ies)
                               </Badge>
                             ) : null}
                           </div>
@@ -254,7 +253,7 @@ export function ManagerPage() {
                             <small key={m.initiative_id} className="text-secondary">
                               • <strong>{m.title}</strong> ({formatPercent(m.similarity_score)} ·{" "}
                               {m.status_label})
-                              {m.archive_reason ? ` · Motif : ${m.archive_reason}` : ""}
+                              {m.archive_reason ? ` · Reason: ${m.archive_reason}` : ""}
                             </small>
                           ))}
                         </>
@@ -264,8 +263,8 @@ export function ManagerPage() {
 
                   <input
                     type="text"
-                    aria-label={`Commentaire ou motif pour ${idea.title}`}
-                    placeholder="Commentaire de validation (ou motif obligatoire en cas de rejet/archivage)…"
+                    aria-label={`Comment or reason for ${idea.title}`}
+                    placeholder="Approval comment (or required reason if rejecting/archiving)…"
                     value={decisionComments[idea.id] ?? ""}
                     onChange={(e) =>
                       setDecisionComments((prev) => ({ ...prev, [idea.id]: e.target.value }))
@@ -280,7 +279,7 @@ export function ManagerPage() {
                       }
                     >
                       <Icon name="check" size={14} />
-                      <span>Approuver en « Idée »</span>
+                      <span>Approve as &ldquo;Idea&rdquo;</span>
                     </button>
                     <button
                       type="button"
@@ -293,7 +292,7 @@ export function ManagerPage() {
                         )
                       }
                     >
-                      Passer « En cadrage »
+                      Move to &ldquo;Scoping&rdquo;
                     </button>
                     <button
                       type="button"
@@ -301,7 +300,7 @@ export function ManagerPage() {
                       onClick={() => setRejectTarget(idea)}
                     >
                       <Icon name="x" size={14} />
-                      <span>Rejeter &amp; Archiver</span>
+                      <span>Reject &amp; Archive</span>
                     </button>
                   </div>
                 </article>
@@ -313,11 +312,11 @@ export function ManagerPage() {
         <div className="stack">
           <div className="row-between">
             <small className="muted">
-              Chaque fiche créée ou modifiée est automatiquement re-vectorisée localement.
+              Every created or updated job description is automatically re-vectorized locally.
             </small>
             <button type="button" className="primary" onClick={openNewJobDrawer}>
               <Icon name="plus" size={15} />
-              <span>Nouvelle fiche de poste</span>
+              <span>New job description</span>
             </button>
           </div>
 
@@ -325,9 +324,9 @@ export function ManagerPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Intitulé</th>
-                  <th>Département</th>
-                  <th>Résumé</th>
+                  <th>Title</th>
+                  <th>Department</th>
+                  <th>Summary</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -345,7 +344,7 @@ export function ManagerPage() {
                         className="btn-sm"
                         onClick={() => openEditJobDrawer(jd)}
                       >
-                        Modifier
+                        Edit
                       </button>
                     </td>
                   </tr>
@@ -359,12 +358,12 @@ export function ManagerPage() {
           <div className="row-between">
             <div className="grow">
               <label htmlFor="team-search" className="sr-only">
-                Rechercher un collaborateur
+                Search for a colleague
               </label>
               <input
                 id="team-search"
                 type="search"
-                placeholder="Filtrer par nom, e-mail, département, poste ou groupe ACL…"
+                placeholder="Filter by name, email, department, role, or ACL group…"
                 value={teamSearch}
                 onChange={(e) => setTeamSearch(e.target.value)}
               />
@@ -375,7 +374,7 @@ export function ManagerPage() {
               onClick={() => setOnboardDrawerOpen(true)}
             >
               <Icon name="plus" size={15} />
-              <span>Onboarder un collaborateur</span>
+              <span>Onboard colleague</span>
             </button>
           </div>
 
@@ -383,11 +382,11 @@ export function ManagerPage() {
             <table>
               <thead>
                 <tr>
-                  <th>Collaborateur</th>
-                  <th>Rôle</th>
-                  <th>Département &amp; Poste</th>
-                  <th>Groupes ACL</th>
-                  <th>Date départ / mobilité</th>
+                  <th>Colleague</th>
+                  <th>Role</th>
+                  <th>Department &amp; Job</th>
+                  <th>ACL Groups</th>
+                  <th>Departure / mobility date</th>
                 </tr>
               </thead>
               <tbody>
@@ -408,7 +407,7 @@ export function ManagerPage() {
                       </td>
                       <td>
                         {roleLabel(u.role)}{" "}
-                        <small className="muted mono">(niv. {u.hierarchy_level})</small>
+                        <small className="muted mono">(lvl {u.hierarchy_level})</small>
                       </td>
                       <td>
                         {u.department_name}
@@ -422,7 +421,7 @@ export function ManagerPage() {
                             <input
                               type="date"
                               className="w-auto"
-                              aria-label={`Date de départ de ${u.full_name}`}
+                              aria-label={`Departure date for ${u.full_name}`}
                               value={val}
                               onChange={(e) =>
                                 setDepartDrafts((prev) => ({ ...prev, [u.id]: e.target.value }))
@@ -433,15 +432,15 @@ export function ManagerPage() {
                               className="btn-sm"
                               onClick={() => void vm.setDepartureDate(u.id, val)}
                             >
-                              OK
+                              Save
                             </button>
                           </div>
                           {departingSoon ? (
                             <div className="row">
                               <Badge tone="amber">
                                 {daysLeft < 0
-                                  ? "Échéance passée"
-                                  : `Départ dans ${daysLeft} j`}
+                                  ? "Past due"
+                                  : `Departure in ${daysLeft}d`}
                               </Badge>
                               <button
                                 type="button"
@@ -452,7 +451,7 @@ export function ManagerPage() {
                                   void vm.generateHandover(u.id);
                                 }}
                               >
-                                Préparer la passation →
+                                Prepare handover →
                               </button>
                             </div>
                           ) : null}
@@ -469,16 +468,16 @@ export function ManagerPage() {
         <section className="stack">
           <div className="card card-compact row no-print">
             <label className="field grow">
-              <span>Sélectionner un collaborateur (départ, mobilité ou fin de stage)</span>
+              <span>Select a colleague (departure, mobility, or internship end)</span>
               <select
                 value={vm.selectedHandoverUserId}
                 onChange={(e) => vm.setSelectedHandoverUserId(e.target.value)}
               >
-                <option value="">Choisir un collaborateur…</option>
+                <option value="">Choose a colleague…</option>
                 {vm.users.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.full_name} ({u.department_name})
-                    {u.departure_date ? ` · Départ ${formatDate(u.departure_date)}` : ""}
+                    {u.departure_date ? ` · Departure ${formatDate(u.departure_date)}` : ""}
                   </option>
                 ))}
               </select>
@@ -489,7 +488,7 @@ export function ManagerPage() {
               disabled={!vm.selectedHandoverUserId}
               onClick={() => void vm.generateHandover(vm.selectedHandoverUserId)}
             >
-              Générer le kit
+              Generate kit
             </button>
           </div>
 
@@ -499,17 +498,17 @@ export function ManagerPage() {
                 <div className="row-md">
                   <AvatarHex name={vm.handoverKit.full_name} size="lg" />
                   <div className="stack-xs">
-                    <h2>Kit de passation : {vm.handoverKit.full_name}</h2>
+                    <h2>Handover kit: {vm.handoverKit.full_name}</h2>
                     <small className="text-secondary">
                       {vm.handoverKit.job_title ? `${vm.handoverKit.job_title} · ` : ""}
                       {vm.handoverKit.department_name}
                       {vm.handoverKit.departure_date
-                        ? ` · Départ prévu le ${formatDate(vm.handoverKit.departure_date)}`
+                        ? ` · Planned departure ${formatDate(vm.handoverKit.departure_date)}`
                         : ""}
                     </small>
                     <small className="muted">
-                      Généré le {formatDate(vm.handoverKit.generated_at)} · Filtré selon vos
-                      habilitations ACL
+                      Generated {formatDate(vm.handoverKit.generated_at)} · Filtered by your ACL
+                      permissions
                     </small>
                   </div>
                 </div>
@@ -519,13 +518,13 @@ export function ManagerPage() {
                   onClick={() => window.print()}
                 >
                   <Icon name="printer" size={15} />
-                  <span>Imprimer / Exporter PDF</span>
+                  <span>Print / Export PDF</span>
                 </button>
               </div>
 
               <div className="stack-xs">
                 <strong>
-                  Compétences validées ({vm.handoverKit.validated_skills.length})
+                  Validated skills ({vm.handoverKit.validated_skills.length})
                 </strong>
                 <div className="row">
                   {vm.handoverKit.validated_skills.map((s) => (
@@ -536,10 +535,10 @@ export function ManagerPage() {
 
               <div className="stack-xs">
                 <strong>
-                  Projets actifs accessibles ({vm.handoverKit.initiatives.length})
+                  Accessible active projects ({vm.handoverKit.initiatives.length})
                 </strong>
                 {vm.handoverKit.initiatives.length === 0 ? (
-                  <p className="muted mb-0">Aucun projet actif accessible.</p>
+                  <p className="muted mb-0">No accessible active projects.</p>
                 ) : (
                   <ul className="clean-list">
                     {vm.handoverKit.initiatives.map((it) => (
@@ -554,25 +553,25 @@ export function ManagerPage() {
 
               <div className="stack-xs">
                 <strong>
-                  Questions récurrentes ({sortedRecurringQuestions.length})
+                  Recurring questions ({sortedRecurringQuestions.length})
                 </strong>
                 <small className="muted">
-                  Les questions sans compte-rendu sont listées en priorité afin de documenter
-                  l&apos;essentiel avant le départ.
+                  Questions without a resolution summary are listed first so essential knowledge is
+                  documented before departure.
                 </small>
                 {sortedRecurringQuestions.length === 0 ? (
-                  <p className="muted mb-0">Aucune question enregistrée.</p>
+                  <p className="muted mb-0">No recorded questions.</p>
                 ) : (
                   <ul className="unstyled-list mt-1">
                     {sortedRecurringQuestions.map((q) => (
                       <li key={q.id} className="card-muted row-between">
                         <span>{q.question_text}</span>
                         <div className="row">
-                          <Badge>Utilité : {q.usefulness_score}</Badge>
+                          <Badge>Usefulness: {q.usefulness_score}</Badge>
                           {q.has_resolution_notes ? (
-                            <Badge tone="ok">Documentée</Badge>
+                            <Badge tone="ok">Documented</Badge>
                           ) : (
-                            <Badge tone="amber">À documenter avant départ</Badge>
+                            <Badge tone="amber">Document before departure</Badge>
                           )}
                         </div>
                       </li>
@@ -582,18 +581,18 @@ export function ManagerPage() {
               </div>
 
               <div className="stack-xs">
-                <strong>Successeurs suggérés (recouvrement de compétences)</strong>
+                <strong>Suggested successors (skill overlap)</strong>
                 {vm.handoverKit.suggested_successors.length === 0 ? (
-                  <p className="muted mb-0">Aucun successeur identifié.</p>
+                  <p className="muted mb-0">No successors identified.</p>
                 ) : (
                   <div className="table-wrap mt-1">
                     <table>
                       <thead>
                         <tr>
-                          <th>Collaborateur</th>
-                          <th>Département</th>
-                          <th>Recouvrement</th>
-                          <th>Compétences partagées</th>
+                          <th>Colleague</th>
+                          <th>Department</th>
+                          <th>Overlap</th>
+                          <th>Shared skills</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -610,7 +609,7 @@ export function ManagerPage() {
                             </td>
                             <td>
                               {s.department_name}{" "}
-                              {s.same_department ? <Badge tone="ok">Même service</Badge> : null}
+                              {s.same_department ? <Badge tone="ok">Same dept</Badge> : null}
                             </td>
                             <td>
                               <div className="progress-inline-cell">
@@ -635,11 +634,11 @@ export function ManagerPage() {
         </section>
       )}
 
-      {/* Tiroir création / édition fiche de poste */}
+      {/* Job description drawer */}
       <Drawer
         open={jobDrawerOpen}
-        title={editingJobId ? "Modifier la fiche de poste" : "Nouvelle fiche de poste"}
-        subtitle="Le résumé et les responsabilités sont vectorisés localement."
+        title={editingJobId ? "Edit job description" : "New job description"}
+        subtitle="The summary and responsibilities are vectorized locally."
         onClose={() => setJobDrawerOpen(false)}
       >
         <form
@@ -657,7 +656,7 @@ export function ManagerPage() {
         >
           {!editingJobId ? (
             <label className="field">
-              <span>Département *</span>
+              <span>Department *</span>
               <select
                 required
                 value={jdDept || vm.departments[0]?.id || ""}
@@ -672,17 +671,17 @@ export function ManagerPage() {
             </label>
           ) : null}
           <label className="field">
-            <span>Intitulé du poste *</span>
+            <span>Job title *</span>
             <input
               type="text"
               required
               value={jdTitle}
               onChange={(e) => setJdTitle(e.target.value)}
-              placeholder="Ex : Ingénieur Sûreté de Fonctionnement"
+              placeholder="e.g. Safety & Reliability Engineer"
             />
           </label>
           <label className="field">
-            <span>Résumé (vectorisé localement) *</span>
+            <span>Summary (locally vectorized) *</span>
             <textarea
               required
               rows={4}
@@ -691,25 +690,25 @@ export function ManagerPage() {
             />
           </label>
           <label className="field">
-            <span>Responsabilités principales</span>
+            <span>Key responsibilities</span>
             <textarea rows={4} value={jdResp} onChange={(e) => setJdResp(e.target.value)} />
           </label>
           <div className="row">
             <button type="submit" className="primary">
-              {editingJobId ? "Enregistrer & re-vectoriser" : "Créer & vectoriser"}
+              {editingJobId ? "Save & re-vectorize" : "Create & vectorize"}
             </button>
             <button type="button" onClick={() => setJobDrawerOpen(false)}>
-              Annuler
+              Cancel
             </button>
           </div>
         </form>
       </Drawer>
 
-      {/* Tiroir onboarding collaborateur */}
+      {/* Onboarding drawer */}
       <Drawer
         open={onboardDrawerOpen}
-        title="Onboarder un collaborateur"
-        subtitle="Rattachement hiérarchique, fiche de poste et groupes d'habilitation ACL."
+        title="Onboard a colleague"
+        subtitle="Org assignment, job description, and ACL security groups."
         onClose={() => setOnboardDrawerOpen(false)}
       >
         <form
@@ -734,7 +733,7 @@ export function ManagerPage() {
           }}
         >
           <label className="field">
-            <span>Nom complet *</span>
+            <span>Full name *</span>
             <input
               type="text"
               required
@@ -743,28 +742,28 @@ export function ManagerPage() {
             />
           </label>
           <label className="field">
-            <span>Adresse e-mail interne *</span>
+            <span>Internal email *</span>
             <input
               type="email"
               required
               value={uEmail}
               onChange={(e) => setUEmail(e.target.value)}
-              placeholder="prenom.nom@demo.local"
+              placeholder="firstname.lastname@demo.local"
             />
           </label>
           <div className="grid-2">
             <label className="field">
-              <span>Rôle</span>
+              <span>Role</span>
               <select value={uRole} onChange={(e) => setURole(e.target.value as UserRole)}>
-                <option value="intern">Stagiaire</option>
-                <option value="employee">Collaborateur</option>
+                <option value="intern">Intern</option>
+                <option value="employee">Employee</option>
                 <option value="expert">Expert</option>
                 <option value="manager">Manager</option>
-                <option value="director">Directeur</option>
+                <option value="director">Director</option>
               </select>
             </label>
             <label className="field">
-              <span>Niveau hiérarchique (1–6)</span>
+              <span>Hierarchy level (1–6)</span>
               <input
                 type="number"
                 min={1}
@@ -775,7 +774,7 @@ export function ManagerPage() {
             </label>
           </div>
           <label className="field">
-            <span>Département *</span>
+            <span>Department *</span>
             <select
               value={uDept || vm.departments[0]?.id || ""}
               onChange={(e) => setUDept(e.target.value)}
@@ -788,9 +787,9 @@ export function ManagerPage() {
             </select>
           </label>
           <label className="field">
-            <span>Fiche de poste</span>
+            <span>Job description</span>
             <select value={uJob} onChange={(e) => setUJob(e.target.value)}>
-              <option value="">Non assignée</option>
+              <option value="">Unassigned</option>
               {vm.jobs.map((jd) => (
                 <option key={jd.id} value={jd.id}>
                   {jd.title} ({jd.department_name})
@@ -799,7 +798,7 @@ export function ManagerPage() {
             </select>
           </label>
           <label className="field">
-            <span>Date de départ / fin de stage (optionnel)</span>
+            <span>Departure / internship end date (optional)</span>
             <input
               type="date"
               value={uDepart}
@@ -807,7 +806,7 @@ export function ManagerPage() {
             />
           </label>
           <fieldset>
-            <legend>Groupes d&apos;habilitation (par défaut GRP_ALL)</legend>
+            <legend>Security groups (default GRP_ALL)</legend>
             <div className="row-md mt-1">
               {vm.groups.map((g) => (
                 <label key={g.id} className="inline-check">
@@ -827,27 +826,26 @@ export function ManagerPage() {
           </fieldset>
           <div className="row">
             <button type="submit" className="primary">
-              Ajouter le collaborateur
+              Add colleague
             </button>
             <button type="button" onClick={() => setOnboardDrawerOpen(false)}>
-              Annuler
+              Cancel
             </button>
           </div>
         </form>
       </Drawer>
 
-      {/* Dialogue de confirmation destructive avant Rejeter & Archiver */}
+      {/* Destructive confirmation dialog for Reject & Archive */}
       <ConfirmDialog
         open={rejectTarget !== null}
-        title="Rejeter et archiver cette idée ?"
+        title="Reject and archive this idea?"
         tone="danger"
-        confirmLabel="Confirmer l'archivage"
+        confirmLabel="Confirm archive"
         confirmDisabled={config.require_archive_reason && rejectReason.length === 0}
         description={
           <>
-            L&apos;idée <strong>« {rejectTarget?.title} »</strong> sera passée au statut{" "}
-            <strong>Archivé</strong> (conservée pour la détection anti-doublons et la mémoire
-            d&apos;entreprise).
+            The idea <strong>&ldquo;{rejectTarget?.title}&rdquo;</strong> will be moved to{" "}
+            <strong>Archived</strong> (retained for duplicate detection and institutional memory).
           </>
         }
         onCancel={() => setRejectTarget(null)}
@@ -864,12 +862,12 @@ export function ManagerPage() {
         {rejectTarget ? (
           <label className="field">
             <span>
-              Motif d&apos;archivage{config.require_archive_reason ? " *" : " (optionnel)"}
+              Archive reason{config.require_archive_reason ? " *" : " (optional)"}
             </span>
             <input
               type="text"
               required={config.require_archive_reason}
-              placeholder="Ex : Doublon avec le programme existant / contrainte ITAR…"
+              placeholder="e.g. Duplicate of existing program / ITAR constraint…"
               value={decisionComments[rejectTarget.id] ?? ""}
               onChange={(e) =>
                 setDecisionComments((prev) => ({

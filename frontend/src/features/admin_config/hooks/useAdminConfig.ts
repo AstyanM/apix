@@ -43,7 +43,7 @@ export function useAdminConfig() {
     try {
       const rep = await adminService.runPurgeGdpr();
       setNotice(
-        `Purge RGPD/CSE terminée (TTL ${rep.ttl_days} j) : ${rep.anonymized_solicitations_count} sollicitation(s) anonymisée(s).`,
+        `GDPR/Works Council purge completed (TTL ${rep.ttl_days}d): ${rep.anonymized_solicitations_count} solicitation(s) anonymized.`,
       );
       await load();
     } catch (err) {
@@ -60,7 +60,7 @@ export function useAdminConfig() {
     try {
       const rep = await adminService.runMaintenance();
       setNotice(
-        `Maintenance exécutée : ${rep.expired_focus_users_reset} Focus levé(s), ${rep.expired_questions_marked} question(s) expirée(s), ${rep.flow_aggregates_upserted} agrégat(s) de flux inter-départements mis à jour.`,
+        `Maintenance completed: ${rep.expired_focus_users_reset} Focus expired, ${rep.expired_questions_marked} question(s) marked expired, ${rep.flow_aggregates_upserted} department flow aggregate(s) updated.`,
       );
       await load();
     } catch (err) {

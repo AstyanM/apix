@@ -94,21 +94,21 @@ describe("RuntimeConfigVisualizer", () => {
 
     render(<RuntimeConfigVisualizer activeConfig={activeConfig} />);
 
-    // Pondérations dynamiques (différentes des défauts 65/35 et 50/35/15)
-    expect(screen.getByText("72 %")).toBeInTheDocument();
-    expect(screen.getByText("28 %")).toBeInTheDocument();
-    expect(screen.getByText("45 %")).toBeInTheDocument();
-    expect(screen.getByText("40 %")).toBeInTheDocument();
+    // Dynamic weights (different from defaults 65/35 and 50/35/15)
+    expect(screen.getByText("72%")).toBeInTheDocument();
+    expect(screen.getByText("28%")).toBeInTheDocument();
+    expect(screen.getByText("45%")).toBeInTheDocument();
+    expect(screen.getByText("40%")).toBeInTheDocument();
 
-    // Cooldown Focus affiché
-    expect(screen.getByText("Cooldown Focus")).toBeInTheDocument();
+    // Focus cooldown displayed
+    expect(screen.getByText("Focus cooldown")).toBeInTheDocument();
 
-    // Stagiaire : normal ✓, high ✓, critical ✕, écart +1
-    const internRow = screen.getByText("Stagiaire", { selector: "td" }).closest("tr");
+    // Intern: normal ✓, high ✓, critical ✕, delta +1
+    const internRow = screen.getByText("Intern", { selector: "td" }).closest("tr");
     expect(internRow).not.toBeNull();
     if (internRow) {
-      expect(within(internRow).getAllByLabelText("Autorisé")).toHaveLength(2);
-      expect(within(internRow).getAllByLabelText("Refusé")).toHaveLength(1);
+      expect(within(internRow).getAllByLabelText("Allowed")).toHaveLength(2);
+      expect(within(internRow).getAllByLabelText("Denied")).toHaveLength(1);
       expect(within(internRow).getByText("+1")).toBeInTheDocument();
     }
   });

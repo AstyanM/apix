@@ -64,7 +64,7 @@ export function useProfile() {
         is_volunteer_reviewer: isVolunteer,
       });
       setProfile(updated);
-      setNotice("Paramètres de disponibilité et du bouclier enregistrés.");
+      setNotice("Availability and shield preferences saved.");
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -75,7 +75,7 @@ export function useProfile() {
     setNotice(null);
     try {
       await profileService.updateSkill(skillId, { is_validated_by_user: validated });
-      setNotice(validated ? "Compétence validée en 1 clic." : "Validation retirée.");
+      setNotice(validated ? "Skill validated in 1 click." : "Validation removed.");
       await load();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -89,8 +89,8 @@ export function useProfile() {
       await profileService.updateSkill(skillId, { is_hidden_by_user: hidden });
       setNotice(
         hidden
-          ? "Compétence masquée : elle est immédiatement exclue du moteur de recherche."
-          : "Compétence de nouveau visible dans le moteur de recherche.",
+          ? "Skill hidden: it is immediately excluded from search matching."
+          : "Skill is visible again in search matching.",
       );
       await load();
     } catch (err) {
@@ -106,7 +106,7 @@ export function useProfile() {
       await profileService.addSkill(newSkillId, newSkillLevel);
       setNewSkillId("");
       setNewSkillLevel(3);
-      setNotice("Compétence ajoutée à votre profil.");
+      setNotice("Skill added to your profile.");
       await load();
     } catch (err) {
       setError(getErrorMessage(err));

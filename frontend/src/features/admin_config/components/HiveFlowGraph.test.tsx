@@ -37,22 +37,22 @@ describe("HiveFlowGraph", () => {
       />,
     );
 
-    // 4 services (dont 1 sans échange sur ce filtre)
+    // 4 departments (including 1 without exchanges on this filter)
     expect(container.querySelectorAll(".hive-hex")).toHaveLength(4);
     expect(container.querySelectorAll(".hive-hex-silo")).toHaveLength(1);
-    expect(screen.getByText("Services sans échange (1)")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Exporter en CSV \(2\)/ })).toBeInTheDocument();
+    expect(screen.getByText("Departments without exchanges (1)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Export CSV \(2\)/ })).toBeInTheDocument();
 
-    // Sélection interactive d'un service
+    // Interactive department selection
     const cyberNode = screen.getByRole("button", { name: /Cybersécurité & Cryptographie/ });
     fireEvent.click(cyberNode);
     expect(cyberNode).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("Principaux services partenaires")).toBeInTheDocument();
+    expect(screen.getByText("Top partner departments")).toBeInTheDocument();
 
-    // Filtrage dynamique par sujet
-    const select = screen.getByLabelText("Filtrer par sujet");
+    // Dynamic topic filtering
+    const select = screen.getByLabelText("Filter by topic");
     fireEvent.change(select, { target: { value: "Infrastructure à Clés Publiques (PKI)" } });
     expect(container.querySelectorAll(".hive-hex-silo")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /Exporter en CSV \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Export CSV \(1\)/ })).toBeInTheDocument();
   });
 });

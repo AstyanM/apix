@@ -85,7 +85,7 @@ export function useManagerWorkspace(defaultTab: ManagerTab) {
       setNotice(null);
       try {
         const updated = await managerService.decideIdea(id, decision, comment.trim() || null);
-        setNotice(`Décision enregistrée pour « ${updated.title} » → ${updated.status_label}.`);
+        setNotice(`Decision saved for "${updated.title}" → ${updated.status_label}.`);
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -105,7 +105,7 @@ export function useManagerWorkspace(defaultTab: ManagerTab) {
           summary: summary.trim(),
           responsibilities: responsibilities.trim(),
         });
-        setNotice(`Fiche de poste « ${created.title} » créée et vectorisée.`);
+        setNotice(`Job description "${created.title}" created and vectorized.`);
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -124,7 +124,7 @@ export function useManagerWorkspace(defaultTab: ManagerTab) {
           summary: summary.trim(),
           responsibilities: responsibilities.trim(),
         });
-        setNotice(`Fiche de poste « ${updated.title} » mise à jour et re-vectorisée.`);
+        setNotice(`Job description "${updated.title}" updated and re-vectorized.`);
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -148,7 +148,7 @@ export function useManagerWorkspace(defaultTab: ManagerTab) {
       setNotice(null);
       try {
         const created = await managerService.onboardUser({ ...payload, manager_id: null });
-        setNotice(`Collaborateur « ${created.full_name} » onboardé.`);
+        setNotice(`Colleague "${created.full_name}" onboarded.`);
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));
@@ -166,7 +166,7 @@ export function useManagerWorkspace(defaultTab: ManagerTab) {
           departure_date: departureDate || null,
           clear_departure_date: !departureDate,
         });
-        setNotice("Date de départ mise à jour.");
+        setNotice("Departure date updated.");
         await loadAll();
       } catch (err) {
         setError(getErrorMessage(err));

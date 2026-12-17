@@ -156,20 +156,20 @@ function escapeCsvCell(value: string | number | null): string {
 
 function downloadCsv(flows: DepartmentFlow[], filename: string): void {
   const header = [
-    "semaine",
-    "service_source",
-    "service_cible",
-    "sujet",
-    "echanges",
-    "resolus",
-    "rediriges",
+    "week",
+    "source_department",
+    "target_department",
+    "topic",
+    "exchanges",
+    "resolved",
+    "rerouted",
   ];
   const rows = flows.map((f) =>
     [
       f.period_week,
       f.source_department_name,
       f.target_department_name,
-      f.skill_name ?? "Général",
+      f.skill_name ?? "General",
       f.solicitation_count,
       f.resolved_count,
       f.rerouted_count,
@@ -194,7 +194,7 @@ function downloadCsv(flows: DepartmentFlow[], filename: string): void {
  * accompagnée d'un panneau de synthèse épuré et d'un export CSV local.
  */
 export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProps) {
-  const [skillFilter, setSkillFilter] = useState("Tous");
+  const [skillFilter, setSkillFilter] = useState("All");
   const [selectedDept, setSelectedDept] = useState<string | null>(null);
   const [hoveredDept, setHoveredDept] = useState<string | null>(null);
 
@@ -204,7 +204,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
       set.add(f.source_department_name);
       set.add(f.target_department_name);
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "en"));
   }, [departmentNames, flows]);
 
   const skillOptions = useMemo(() => {
@@ -212,14 +212,14 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
     for (const f of flows) {
       if (f.skill_name) set.add(f.skill_name);
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "fr"));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "en"));
   }, [flows]);
 
   const activeSkillFilter =
-    skillFilter === "Tous" || skillOptions.includes(skillFilter) ? skillFilter : "Tous";
+    skillFilter === "All" || skillOptions.includes(skillFilter) ? skillFilter : "All";
 
   const filteredFlows = useMemo(() => {
-    if (activeSkillFilter === "Tous") return flows;
+    if (activeSkillFilter === "All") return flows;
     return flows.filter((f) => f.skill_name === activeSkillFilter);
   }, [flows, activeSkillFilter]);
 
@@ -351,16 +351,16 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
       <div className="hive-toolbar">
         <div className="hive-toolbar-controls">
           <label className="sr-only" htmlFor="hive-skill-filter">
-            Filtrer par sujet
+            Filter by topic
           </label>
           <select
             id="hive-skill-filter"
             className="hive-skill-select"
-            aria-label="Filtrer par sujet"
+            aria-label="Filter by topic"
             value={activeSkillFilter}
             onChange={(e) => setSkillFilter(e.target.value)}
           >
-            <option value="Tous">Tous les sujets ({skillOptions.length})</option>
+            <option value="All">All topics ({skillOptions.length})</option>
             {skillOptions.map((sk) => (
               <option key={sk} value={sk}>
                 {sk}
@@ -373,10 +373,10 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               className="btn-sm ghost"
               onClick={() => setSelectedDept(null)}
             >
-              Afficher tous les services
+              Show all departments
             </button>
           ) : (
-            <small className="muted">Survolez ou cliquez sur une alvéole</small>
+            <small className="muted">Hover or click a hexagon</small>
           )}
         </div>
         <button
@@ -387,25 +387,25 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
             downloadCsv(
               exportRows,
               activeSelectedDept
-                ? `apix-echanges-${activeSelectedDept.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`
-                : "apix-echanges-services.csv",
+                ? `apix-exchanges-${activeSelectedDept.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`
+                : "apix-department-exchanges.csv",
             )
           }
         >
           <Icon name="copy" size={14} />
-          <span>Exporter en CSV ({exportRows.length})</span>
+          <span>Export CSV ({exportRows.length})</span>
         </button>
       </div>
 
       <div className="hive-dashboard">
-        {/* Carte SVG minimaliste en alvéoles */}
+        {/* Minimalist honeycomb SVG map */}
         <div className="hive-canvas">
           <div className="hive-container">
             <svg
               className="hive-svg"
               viewBox={viewBox}
               role="img"
-              aria-label="Carte des échanges entre services"
+              aria-label="Cross-department exchanges map"
               onClick={() => setSelectedDept(null)}
             >
               <defs>
@@ -478,7 +478,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                         strokeWidth={strokeWidth}
                         markerEnd={marker}
                       />
-                      <title>{`Interne ${edge.source} : ${edge.count} échange(s), ${edge.resolved} résolu(s)`}</title>
+                      <title>{`Internal ${edge.source}: ${edge.count} exchange(s), ${edge.resolved} resolved`}</title>
                     </g>
                   );
                 }
@@ -534,7 +534,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                         </text>
                       </>
                     ) : null}
-                    <title>{`${edge.source} → ${edge.target} : ${edge.count} échange(s), ${edge.resolved} résolu(s)`}</title>
+                    <title>{`${edge.source} → ${edge.target}: ${edge.count} exchange(s), ${edge.resolved} resolved`}</title>
                   </g>
                 );
               })}
@@ -558,7 +558,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                     role="button"
                     tabIndex={0}
                     aria-pressed={isSelected}
-                    aria-label={`${dept}, ${stat.total} échanges`}
+                    aria-label={`${dept}, ${stat.total} exchanges`}
                     className={`hive-hex ${isSilo ? "hive-hex-silo" : ""} ${isSelected ? "hive-hex-selected" : ""} ${isDimmed ? "hive-hex-dimmed" : ""}`.trim()}
                     onMouseEnter={() => setHoveredDept(dept)}
                     onMouseLeave={() => setHoveredDept((cur) => (cur === dept ? null : cur))}
@@ -598,11 +598,11 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                       className="hive-hex-meta"
                     >
                       {isSilo
-                        ? "Aucun échange"
-                        : `${stat.total} échange${stat.total > 1 ? "s" : ""}`}
+                        ? "No exchanges"
+                        : `${stat.total} exchange${stat.total > 1 ? "s" : ""}`}
                     </text>
                     <title>
-                      {dept} : {stat.sent} envoyé(s), {stat.received} reçu(s)
+                      {dept}: {stat.sent} sent, {stat.received} received
                     </title>
                   </g>
                 );
@@ -613,35 +613,35 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
           <div className="hive-legend" aria-hidden="true">
             <span className="hive-legend-item">
               <span className="hive-legend-swatch hive-legend-line" />
-              Flux actif
+              Active flow
             </span>
             <span className="hive-legend-item">
               <span className="hive-legend-swatch hive-legend-active" />
-              Service actif
+              Active dept
             </span>
             <span className="hive-legend-item">
               <span className="hive-legend-swatch hive-legend-silo" />
-              Sans échange
+              No exchanges
             </span>
           </div>
         </div>
 
-        {/* Panneau de synthèse épuré */}
-        <aside className="hive-insights" aria-label="Synthèse des échanges">
+        {/* Minimalist insights panel */}
+        <aside className="hive-insights" aria-label="Exchanges summary">
           <div className="hive-kpis">
             <div className="hive-kpi-box">
               <span className="hive-kpi-value">{totalExchanges}</span>
-              <span className="hive-kpi-label">Échanges</span>
+              <span className="hive-kpi-label">Exchanges</span>
             </div>
             <div className="hive-kpi-box">
               <span className="hive-kpi-value">
-                {totalExchanges > 0 ? `${resolutionRate} %` : "-"}
+                {totalExchanges > 0 ? `${resolutionRate}%` : "-"}
               </span>
-              <span className="hive-kpi-label">Résolus</span>
+              <span className="hive-kpi-label">Resolved</span>
             </div>
             <div className="hive-kpi-box">
               <span className="hive-kpi-value">{aggregated.length}</span>
-              <span className="hive-kpi-label">Lien(s) actif(s)</span>
+              <span className="hive-kpi-label">Active link(s)</span>
             </div>
           </div>
 
@@ -651,17 +651,17 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                 <div className="row-between">
                   <strong>{activeSelectedDept}</strong>
                   <small className="mono muted">
-                    {deptStats.get(activeSelectedDept)?.sent ?? 0} env. ·{" "}
-                    {deptStats.get(activeSelectedDept)?.received ?? 0} reç.
+                    {deptStats.get(activeSelectedDept)?.sent ?? 0} sent ·{" "}
+                    {deptStats.get(activeSelectedDept)?.received ?? 0} rcvd
                   </small>
                 </div>
                 {selectedDeptPartners.length === 0 ? (
                   <small className="muted">
-                    Aucun échange avec un autre service sur ce filtre.
+                    No exchanges with other departments on this filter.
                   </small>
                 ) : (
                   <div className="hive-collab-list">
-                    <small className="muted">Principaux services partenaires</small>
+                    <small className="muted">Top partner departments</small>
                     {selectedDeptPartners.slice(0, 4).map((p) => (
                       <div key={p.partner} className="hive-collab-row">
                         <div className="row-between">
@@ -674,7 +674,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                           max={Math.max(1, selectedDeptPartners[0]?.total ?? 1)}
                         />
                         <small className="muted">
-                          {p.sent} envoyé(s) · {p.received} reçu(s)
+                          {p.sent} sent · {p.received} received
                         </small>
                       </div>
                     ))}
@@ -683,9 +683,9 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               </div>
             ) : (
               <div className="stack-sm">
-                <small className="hive-section-title">Collaborations les plus actives</small>
+                <small className="hive-section-title">Most active collaborations</small>
                 {aggregated.length === 0 ? (
-                  <small className="muted">Aucun échange enregistré sur ce filtre.</small>
+                  <small className="muted">No exchanges recorded on this filter.</small>
                 ) : (
                   <div className="hive-collab-list">
                     {aggregated.slice(0, 3).map((e) => {
@@ -703,7 +703,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                             value={e.count}
                             max={maxEdgeCount}
                           />
-                          <small className="muted">{rate} % résolus</small>
+                          <small className="muted">{rate}% resolved</small>
                         </div>
                       );
                     })}
@@ -715,7 +715,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
 
           {topTopics.length > 0 ? (
             <div className="hive-section stack-xs">
-              <small className="hive-section-title">Sujets les plus demandés</small>
+              <small className="hive-section-title">Most requested topics</small>
               <div className="hive-topics">
                 {topTopics.map(([topic, count]) => (
                   <button
@@ -723,7 +723,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                     type="button"
                     className={`hive-topic-chip ${activeSkillFilter === topic ? "hive-topic-chip-active" : ""}`.trim()}
                     onClick={() =>
-                      setSkillFilter((cur) => (cur === topic ? "Tous" : topic))
+                      setSkillFilter((cur) => (cur === topic ? "All" : topic))
                     }
                   >
                     <span>{topic}</span>
@@ -737,7 +737,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
           {siloDepartments.length > 0 ? (
             <div className="hive-section hive-silo-note">
               <small className="hive-silo-title">
-                Services sans échange ({siloDepartments.length})
+                Departments without exchanges ({siloDepartments.length})
               </small>
               <small className="muted">{siloDepartments.join(", ")}</small>
             </div>
