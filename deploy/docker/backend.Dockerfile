@@ -34,6 +34,7 @@ RUN LDAP_ENABLED=$(/app/.venv/bin/python -c "import yaml; print(yaml.safe_load(o
     && if [ "${LDAP_ENABLED}" = "True" ]; then \
          uv pip install --python /app/.venv/bin/python ldap3; \
        fi \
+    && sed -i 's/\r$//' /app/entrypoint.sh \
     && chmod +x /app/entrypoint.sh \
     && useradd --create-home --shell /usr/sbin/nologin --uid 10001 appuser \
     && chown -R appuser:appuser /app
