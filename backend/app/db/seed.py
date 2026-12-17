@@ -1327,7 +1327,7 @@ async def seed_database(
             ],
         },
         {
-            "key": "q_do178c_trace",
+            "key": "q_do178c_trace",  # gitleaks:allow
             "author": "claire",
             "dept": "DATA",
             "text": "Quelles preuves de traçabilité fournir pour un outil de test Python utilisé dans un contexte DO-178C DAL-B ?",
