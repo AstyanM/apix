@@ -68,7 +68,7 @@ def test_smoothing_protects_overloaded_expert_without_censorship(
     )
     assert light.is_heavily_solicited is False
     assert heavy.is_heavily_solicited is True
-    assert "Très sollicité cette semaine" in heavy.badges
+    assert "Heavily solicited this week" in heavy.badges
     assert heavy.combined_multiplier < light.combined_multiplier
     # Ne censure jamais un expert unique (> 0 garanti)
     assert (

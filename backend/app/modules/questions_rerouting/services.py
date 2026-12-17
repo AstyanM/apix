@@ -54,9 +54,9 @@ def compute_rerouting_adjustments(
             delta = cfg.rerouting_positive_bonus * sim
             scores[final_ref_id] = scores.get(final_ref_id, 0.0) + delta
             label = (
-                f"Référent final validé après redirection sur une question proche ({sim:.0%})"
+                f"Confirmed final referent after rerouting on a similar question ({sim:.0%})"
                 if has_reroutes
-                else f"A résolu une question similaire ({sim:.0%})"
+                else f"Resolved a similar question ({sim:.0%})"
             )
             reasons.setdefault(final_ref_id, []).append(label)
 
@@ -66,7 +66,7 @@ def compute_rerouting_adjustments(
             penalty = cfg.rerouting_negative_penalty * sim
             scores[bad_uid] = scores.get(bad_uid, 0.0) + penalty
             reasons.setdefault(bad_uid, []).append(
-                f"A redirigé une question similaire vers un autre référent ({sim:.0%})"
+                f"Rerouted a similar question to another referent ({sim:.0%})"
             )
 
     bounded: dict[uuid.UUID, tuple[float, list[str]]] = {}
@@ -81,12 +81,12 @@ def format_validity_label(
 ) -> str:
     """Produit le libellé lisible de validité temporelle d'une question."""
     if not is_temporary:
-        return "Référence figée"
+        return "Permanent reference"
     if is_expired or (expires_at is not None and expires_at <= now):
-        return "Temporaire (expirée)"
+        return "Temporary (expired)"
     if expires_at is not None:
-        return f"Temporaire (valide jusqu'au {expires_at.strftime('%d/%m/%Y')})"
-    return "Temporaire"
+        return f"Temporary (valid until {expires_at.strftime('%Y-%m-%d')})"
+    return "Temporary"
 
 
 def _assert_question_readable(viewer: AuthenticatedUser, question: Question) -> None:

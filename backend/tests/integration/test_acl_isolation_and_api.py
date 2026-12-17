@@ -209,7 +209,7 @@ async def test_smoothing_and_hidden_skills_in_search(
     julien = next((e for e in experts if e["email"] == "julien.mercier@demo.local"), None)
     assert nadia is not None and julien is not None
     assert nadia["shield"]["is_heavily_solicited"] is True
-    assert "Très sollicité cette semaine" in nadia["shield"]["badges"]
+    assert "Heavily solicited this week" in nadia["shield"]["badges"]
     assert nadia["shield"]["combined_multiplier"] < julien["shield"]["combined_multiplier"]
     assert julien["score"] > nadia["score"]
 

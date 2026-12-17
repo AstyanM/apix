@@ -83,14 +83,14 @@ def compute_smoothing_multiplier(
 
     badges: list[str] = []
     if effective_avail == "open":
-        badges.append("Disponible")
+        badges.append("Available")
     elif effective_avail == "urgent_only":
-        badges.append("Urgences uniquement")
+        badges.append("Urgent only")
     elif focus_until is not None:
-        badges.append(f"Mode Focus jusqu'au {focus_until.strftime('%d/%m/%Y')}")
+        badges.append(f"Focus mode until {focus_until.strftime('%Y-%m-%d')}")
 
     if is_heavy:
-        badges.append("Très sollicité cette semaine")
+        badges.append("Heavily solicited this week")
 
     return SmoothingBreakdown(
         load_7d=load_7d,
@@ -314,7 +314,7 @@ async def list_my_solicitations(
                 question_text=(
                     question.question_text
                     if (question is not None and q_visible)
-                    else ("[Contenu masqué : accès restreint]" if question is not None else None)
+                    else ("[Content hidden: restricted access]" if question is not None else None)
                 ),
                 question_status=question.status if (question is not None and q_visible) else None,
                 resolution_notes=(

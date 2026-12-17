@@ -31,20 +31,20 @@ from app.modules.initiatives.models import Initiative
 from app.modules.questions_rerouting.models import Question
 
 _DEMO_HINTS: dict[str, str] = {
-    "claire.dubois@demo.local": "Salariée non habilitée (test isolation ACL)",
-    "lucas.martin@demo.local": "Stagiaire niv. 1 (test blocage urgence)",
-    "nadia.benali@demo.local": "Experte sur-sollicitée (6/5 cette semaine)",
-    "julien.mercier@demo.local": "Expert PKI/HSM #2 (remonte par lissage)",
-    "marc.delacroix@demo.local": "Habilité HELIOS (projet restreint + PQC)",
-    "thomas.leroy@demo.local": "Expert en mode Focus",
-    "sophie.morel@demo.local": "Experte Urgences uniquement",
-    "antoine.roux@demo.local": "Départ J+25 (Kit de passation)",
-    "helene.garnier@demo.local": "Manager Cyber (validation idées, HELIOS)",
-    "olivier.chevalier@demo.local": "Manager Embarqué (AETHER, passation)",
-    "valerie.renaud@demo.local": "Manager Data (validation idées)",
-    "philippe.moreau@demo.local": "Directeur Technique (toutes habilitations)",
-    "ines.fontaine@demo.local": "Juridique / ITAR / RGPD (Esprit critique)",
-    "admin@demo.local": "Administrateur (config active, purge RGPD)",
+    "claire.dubois@demo.local": "Standard employee (ACL isolation test)",
+    "lucas.martin@demo.local": "Intern lvl 1 (urgency block test)",
+    "nadia.benali@demo.local": "Heavily solicited expert (6/5 this week)",
+    "julien.mercier@demo.local": "PKI/HSM expert #2 (boosted by smoothing)",
+    "marc.delacroix@demo.local": "HELIOS cleared (restricted project + PQC)",
+    "thomas.leroy@demo.local": "Expert in Focus mode",
+    "sophie.morel@demo.local": "Urgent-only expert",
+    "antoine.roux@demo.local": "Departing D+25 (Handover kit)",
+    "helene.garnier@demo.local": "Cyber manager (idea approval, HELIOS)",
+    "olivier.chevalier@demo.local": "Embedded manager (AETHER, handover)",
+    "valerie.renaud@demo.local": "Data manager (idea approval)",
+    "philippe.moreau@demo.local": "CTO (all clearances)",
+    "ines.fontaine@demo.local": "Legal / ITAR / GDPR (Critical friend)",
+    "admin@demo.local": "Administrator (active config, GDPR purge)",
 }
 
 
@@ -186,7 +186,7 @@ def check_urgency_permission(
         return UrgencyCheckResult(
             allowed=False,
             level=urgency_level,
-            reason="Les sollicitations urgentes sont désactivées par la configuration runtime.",
+            reason="Urgent solicitations are disabled by the runtime configuration.",
         )
 
     rule = cfg.role_rules.get(requester_role)
@@ -195,8 +195,8 @@ def check_urgency_permission(
             allowed=False,
             level=urgency_level,
             reason=(
-                f"Votre rôle ({requester_role}) n'est pas autorisé à envoyer une sollicitation "
-                f"de niveau « {urgency_level} »."
+                f"Your role ({requester_role}) is not allowed to send a "
+                f'"{urgency_level}" urgency solicitation.'
             ),
         )
 
@@ -206,9 +206,9 @@ def check_urgency_permission(
             allowed=False,
             level=urgency_level,
             reason=(
-                f"Écart hiérarchique trop élevé (+{delta}, maximum autorisé : "
-                f"+{rule.max_target_hierarchy_delta}) pour un envoi urgent direct. "
-                "Passez par une demande normale ou votre manager."
+                f"Hierarchy gap too high (+{delta}, maximum allowed: "
+                f"+{rule.max_target_hierarchy_delta}) for direct urgent outreach. "
+                "Use a normal request or go through your manager."
             ),
         )
 
@@ -221,7 +221,7 @@ def check_urgency_permission(
         return UrgencyCheckResult(
             allowed=False,
             level=urgency_level,
-            reason="Une justification est obligatoire pour une urgence critique.",
+            reason="A justification is required for critical urgency.",
         )
 
     return UrgencyCheckResult(allowed=True, level=urgency_level)
@@ -461,7 +461,7 @@ async def list_dev_users(
             job_title=job_title,
             availability_status=u.availability_status,
             group_codes=gcodes,
-            demo_hint=_DEMO_HINTS.get(u.email, f"Rôle {u.role}"),
+            demo_hint=_DEMO_HINTS.get(u.email, f"Role: {u.role}"),
         )
         for u, dept_name, job_title, gcodes in rows
     ]

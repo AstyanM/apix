@@ -13,17 +13,17 @@ from app.modules.connectors.schemas import (
 )
 
 _CHANNEL_LABELS: dict[MessagingChannel, str] = {
-    "copy": "Copier le message",
-    "mailto": "Envoyer par e-mail",
-    "teams": "Ouvrir dans Teams",
-    "slack": "Ouvrir dans Slack",
-    "mattermost": "Ouvrir dans Mattermost",
-    "tchap": "Ouvrir dans Tchap",
+    "copy": "Copy message",
+    "mailto": "Send by email",
+    "teams": "Open in Teams",
+    "slack": "Open in Slack",
+    "mattermost": "Open in Mattermost",
+    "tchap": "Open in Tchap",
 }
 
 _URGENCY_PREFIX: dict[UrgencyLevel, str] = {
     "normal": "",
-    "high": "[Prioritaire] ",
+    "high": "[Priority] ",
     "critical": "[URGENT] ",
 }
 
@@ -44,24 +44,24 @@ def build_contextualized_contact(
     short_q = question_text.strip()
     if len(short_q) > 90:
         short_q = short_q[:87].rstrip() + "..."
-    subject = f"{prefix}Mise en relation : {short_q}"
+    subject = f"{prefix}Introduction: {short_q}"
 
     lines = [
-        f"Bonjour {first_name},",
+        f"Hi {first_name},",
         "",
-        f"Je te contacte via {runtime_config.organization.name} au sujet de la question suivante :",
-        f"« {question_text.strip()} »",
+        f"I am reaching out via {runtime_config.organization.name} regarding the following question:",
+        f'"{question_text.strip()}"',
     ]
     if proof_labels:
         joined = ", ".join(proof_labels[:3])
-        lines.extend(["", f"Ton profil a été recommandé pour : {joined}."])
+        lines.extend(["", f"Your profile was recommended for: {joined}."])
     if urgency_level in ("high", "critical"):
-        lines.extend(["", f"Niveau d'urgence indiqué : {urgency_level.upper()}."])
+        lines.extend(["", f"Indicated urgency level: {urgency_level.upper()}."])
     lines.extend(
         [
             "",
-            "Si ce n'est pas ton périmètre, n'hésite pas à me rediriger vers le bon référent dans l'application.",
-            f"Merci d'avance, {requester_name}",
+            "If this falls outside your scope, please feel free to reroute me to the right peer in the app.",
+            f"Thanks in advance, {requester_name}",
         ]
     )
     message = "\n".join(lines)

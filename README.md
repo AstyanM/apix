@@ -100,7 +100,7 @@ BUILD_CONFIG_FILE=config/build/build.light.yaml docker compose up -d --build
 
 ---
 
-## Demo Accounts (`NovaTech (Démo)`)
+## Demo Accounts (`NovaTech (Demo)`)
 
 In `dev_local` mode, the top-right profile switcher lets you switch instantaneously between 4 representative roles (out of 18 seeded users, 6 departments, 5 ACL groups, and 13 initiatives):
 

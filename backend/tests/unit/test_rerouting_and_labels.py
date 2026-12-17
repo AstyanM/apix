@@ -53,18 +53,18 @@ def test_format_validity_label_cases() -> None:
     now = datetime.now(UTC)
     assert (
         format_validity_label(is_temporary=False, is_expired=False, expires_at=None, now=now)
-        == "Référence figée"
+        == "Permanent reference"
     )
     assert (
         format_validity_label(is_temporary=True, is_expired=True, expires_at=None, now=now)
-        == "Temporaire (expirée)"
+        == "Temporary (expired)"
     )
     future = now + timedelta(days=10)
     label = format_validity_label(is_temporary=True, is_expired=False, expires_at=future, now=now)
-    assert "valide jusqu'au" in label
+    assert "valid until" in label
     assert (
         format_validity_label(is_temporary=True, is_expired=False, expires_at=None, now=now)
-        == "Temporaire"
+        == "Temporary"
     )
 
 
@@ -78,7 +78,7 @@ def test_acronym_boost_no_overlap() -> None:
 
 
 def test_status_label(runtime_config_dev: RuntimeConfig) -> None:
-    assert _status_label(runtime_config_dev, "idea") == "Idée"
+    assert _status_label(runtime_config_dev, "idea") == "Idea"
     assert _status_label(runtime_config_dev, "unknown_status") == "unknown_status"
 
 

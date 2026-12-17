@@ -186,7 +186,7 @@ async def ask_search(
                 question_text=query_clean,
                 urgency_level=payload.urgency_level,
                 proof_labels=[
-                    f"Référent sur une question similaire du {q.created_at.strftime('%d/%m/%Y')}"
+                    f"Referent on a similar question from {q.created_at.strftime('%Y-%m-%d')}"
                 ],
             )
 
@@ -405,7 +405,7 @@ async def ask_search(
                     MatchEvidence(
                         source="initiative",
                         label=irow.title,
-                        detail=f"Rôle : {irow.member_role} · Statut : {irow.status}",
+                        detail=f"Role: {irow.member_role} · Status: {irow.status}",
                         score=round(iscore, 4),
                         vector_score=round(irow.vector_score, 4),
                         lexical_score=round(irow.lexical_score, 4),
@@ -420,7 +420,7 @@ async def ask_search(
                     MatchEvidence(
                         source="skill",
                         label=srow.skill_name,
-                        detail=f"Niveau {srow.proficiency_level}/5 · Validée",
+                        detail=f"Level {srow.proficiency_level}/5 · Validated",
                         score=round(sscore, 4),
                         vector_score=round(srow.vector_score, 4),
                         lexical_score=round(slex, 4),
@@ -432,7 +432,7 @@ async def ask_search(
                 MatchEvidence(
                     source="job_description",
                     label=u_job[0].job_title,
-                    detail="Fiche de poste",
+                    detail="Job description",
                     score=round(u_job[1], 4),
                     vector_score=round(u_job[0].vector_score, 4),
                     lexical_score=round(u_job[0].lexical_score, 4),
@@ -443,7 +443,7 @@ async def ask_search(
             evidence.append(
                 MatchEvidence(
                     source="rerouting",
-                    label="Historique de rerouting",
+                    label="Rerouting history",
                     detail=rreason,
                     score=reroute_bonus,
                 )
@@ -461,9 +461,9 @@ async def ask_search(
         )
 
         formula_summary = (
-            f"({hybrid_total:.3f} + {reroute_bonus:+.3f}) × fraîcheur {freshness:.2f} "
-            f"× lissage {shield.combined_multiplier:.2f}"
-            + (f" × hiérarchie {hierarchy_factor:.2f}" if hierarchy_factor < 1.0 else "")
+            f"({hybrid_total:.3f} + {reroute_bonus:+.3f}) × freshness {freshness:.2f} "
+            f"× smoothing {shield.combined_multiplier:.2f}"
+            + (f" × hierarchy {hierarchy_factor:.2f}" if hierarchy_factor < 1.0 else "")
             + f" = {final_score:.3f}"
         )
 

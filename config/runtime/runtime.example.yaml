@@ -4,7 +4,7 @@
 
 organization:
   name: "Apix"
-  default_locale: "fr"
+  default_locale: "en"
   allowed_visibility_levels:
     - "public"
     - "summary_only"
@@ -84,12 +84,12 @@ initiatives:
   synergy_threshold: 0.70
   include_archived_in_similarity: true
   status_labels:
-    idea: "Idée"
-    pending_validation: "En attente validation manager"
-    scoping: "En cadrage"
-    in_progress: "En cours"
-    deployed: "Déployé"
-    archived: "Archivé"
+    idea: "Idea"
+    pending_validation: "Pending manager approval"
+    scoping: "Scoping"
+    in_progress: "In progress"
+    deployed: "Deployed"
+    archived: "Archived"
   critical_friend:
     enabled: true
     max_suggestions: 3

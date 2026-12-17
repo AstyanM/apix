@@ -107,8 +107,8 @@ def test_contextualized_contact_respects_enabled_channels(
         urgency_level="high",
         proof_labels=["Infrastructure à Clés Publiques (PKI)"],
     )
-    assert "[Prioritaire]" in contact.subject
-    assert "Bonjour Julien," in contact.message
+    assert "[Priority]" in contact.subject
+    assert "Hi Julien," in contact.message
     assert "PKI" in contact.message
     channels = [lnk.channel for lnk in contact.links]
     assert channels == runtime_config_dev.connectors.messaging.enabled_channels
