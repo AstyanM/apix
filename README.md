@@ -11,6 +11,9 @@
   </p>
 
   <p>
+    <a href="https://github.com/AstyanM/apix/actions/workflows/ci.yml">
+      <img alt="CI" src="https://github.com/AstyanM/apix/actions/workflows/ci.yml/badge.svg" />
+    </a>
     <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-async-009688?logo=fastapi&logoColor=white" />
     <img alt="React 19" src="https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?logo=react&logoColor=1E293B" />
