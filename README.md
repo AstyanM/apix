@@ -29,13 +29,32 @@
 
 **Apix** helps organizations connect employees with the right internal peers, capture institutional knowledge from peer rerouting, and detect duplicate or synergistic initiatives in real time, **without ever sending data to an external cloud or relying on a generative LLM**.
 
+## Preview
+
+<table>
+  <tr>
+    <td width="39%" align="center">
+      <img src="docs/images/question_certificate_and_answers.png" alt="Hybrid Expert Search" width="100%" /><br />
+      <sub><b>Hybrid Expert Search</b> — white-box explainability</sub>
+    </td>
+    <td width="39%" align="center">
+      <img src="docs/images/project_and_ideas_section.png" alt="Projects and Ideas" width="100%" /><br />
+      <sub><b>Projects &amp; Ideas</b> — workflow states &amp; ACL</sub>
+    </td>
+    <td width="22%" align="center">
+      <img src="docs/images/hive.png" alt="The Exchange Hive" width="100%" /><br />
+      <sub><b>The Exchange Hive</b> — anonymized flows</sub>
+    </td>
+  </tr>
+</table>
+
 ### Key Features
 
 - **Hybrid Expert Search**: combines local semantic search (`pgvector` HNSW) with lexical matching (`tsvector` + `pg_trgm`), weighted across projects, validated skills, job descriptions, and historical rerouting chains.
 - **Anti-Overload Shield**: weekly solicitation quotas, temporary *Focus* mode, and automatic fairness smoothing to prevent expert burnout while ensuring unique specialists remain discoverable.
 - **Strict 3-Tier ACL Isolation**: `public`, `summary_only`, and `restricted` visibility levels. Mandatory SQL pre-filtering runs before any vector or lexical ranking, with separated `public_embedding` / `private_embedding` columns and anti-leak `404` responses.
 - **Project & Synergy Radar**: real-time duplicate and synergy detection while drafting a new idea, resizable initiative detail drawer, and SHA-256 timestamped authorship proof.
-- **Manager Workspace & Exchange Hive**: idea validation queue, job descriptions, team onboarding, departure handover kits, and an interactive anonymized cross-department collaboration graph (*La Ruche*) with local CSV export.
+- **Manager Workspace & Exchange Hive**: idea validation queue, job descriptions, team onboarding, departure handover kits, and an interactive anonymized cross-department collaboration graph with local CSV export.
 - **Privacy & GDPR by Design**: zero individual performance leaderboards (`expose_individual_rankings: false` enforced by Pydantic), 1-click skill validation/opt-out, and rolling 30-day anonymization of personal identifiers in solicitations.
 
 ---
@@ -113,7 +132,10 @@ In `dev_local` mode, the top-right profile switcher lets you switch instantaneou
 
 ---
 
-## Dual Configuration: Build vs Runtime
+## Configuration & Operations
+
+<details>
+<summary>Configuration (Build vs Runtime) &amp; Air-Gapped Operations</summary>
 
 ### Build Configuration (`config/build`): `docker build` Only
 | File | Provider | Model | Dimensions | Usage |
@@ -127,10 +149,7 @@ In `dev_local` mode, the top-right profile switcher lets you switch instantaneou
 - Local demo profile (`auth.mode: dev_local`): `config/runtime/runtime.dev.yaml`
 - Offline validation before deployment: `make validate-config` and `./scripts/audit_config.sh`
 
----
-
-## Operations, GDPR & Air-Gapped Deployment
-
+### GDPR, Maintenance & Air-Gapped Export
 ```bash
 # Rolling anonymization of personal identifiers in solicitations (> runtime TTL, 30d default)
 make purge-gdpr
@@ -141,6 +160,8 @@ make maintenance
 # Export a self-contained bundle for an offline (Air-Gapped) server
 ./scripts/export_airgapped.sh config/build/build.prod.yaml 1.0.0
 ```
+
+</details>
 
 ---
 
