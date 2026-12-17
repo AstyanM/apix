@@ -62,7 +62,7 @@ export function useAskSearch() {
     async (overrideQuery?: string) => {
       const q = (overrideQuery ?? query).trim();
       if (q.length < 2) {
-        setError("Saisissez au moins 2 caractères pour lancer la recherche.");
+        setError("Enter at least 2 characters to start a search.");
         return;
       }
       setLoading(true);
@@ -125,7 +125,7 @@ export function useAskSearch() {
         return;
       }
       if (visibility === "restricted" && allowedGroupIds.length === 0) {
-        setError("Sélectionnez au moins un groupe autorisé pour une question restreinte.");
+        setError("Select at least one authorized group for a restricted question.");
         return;
       }
       contactingRef.current.add(targetUserId);
@@ -148,7 +148,7 @@ export function useAskSearch() {
         setCreatedQuestionByTarget((prev) => ({ ...prev, [targetUserId]: created.id }));
         setActiveContactTargetId(targetUserId);
         setNotice(
-          `Message préparé pour ${created.final_referent_name ?? "votre collègue"}. Retrouvez cet échange dans « Mes échanges ».`,
+          `Message prepared for ${created.final_referent_name ?? "your colleague"}. Find this exchange under "My exchanges".`,
         );
       } catch (err) {
         setError(getErrorMessage(err));
@@ -182,7 +182,7 @@ export function useAskSearch() {
           urgency_level: "normal",
           channel,
         });
-        setNotice("Sollicitation directe vers le référent de la question passée enregistrée.");
+        setNotice("Direct solicitation to the past question referent recorded.");
       } catch (err) {
         setError(getErrorMessage(err));
       }

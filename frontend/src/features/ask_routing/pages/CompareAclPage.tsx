@@ -27,7 +27,7 @@ export function CompareAclPage() {
   const { devUsers } = useAuth();
 
   const [query, setQuery] = useState(
-    "Algorithmes de chiffrement résistants aux ordinateurs quantiques en Python",
+    "Quantum-resistant encryption algorithms in Python",
   );
   const [leftUserId, setLeftUserId] = useState("");
   const [rightUserId, setRightUserId] = useState("");
@@ -85,7 +85,7 @@ export function CompareAclPage() {
     return (
       <div className="stack">
         <Alert tone="error">
-          La double vue ACL est réservée au mode <code>dev_local</code> (mode démo).
+          Dual ACL view is restricted to <code>dev_local</code> mode (demo mode).
         </Alert>
       </div>
     );
@@ -112,7 +112,7 @@ export function CompareAclPage() {
           </div>
           <Badge tone={hasExtendedClearance ? "ok" : "warn"}>
             <Icon name={hasExtendedClearance ? "lock" : "globe"} size={12} />
-            <span>{hasExtendedClearance ? "Habilitation étendue" : "Standard"}</span>
+            <span>{hasExtendedClearance ? "Extended clearance" : "Standard"}</span>
           </Badge>
         </div>
 
@@ -121,12 +121,12 @@ export function CompareAclPage() {
         {col.result ? (
           <div className="stack">
             <small className="muted">
-              {col.result.experts.length} expert(s) · {col.result.similar_questions.length}{" "}
-              question(s) similaire(s)
+              {col.result.experts.length} expert(s) · {col.result.similar_questions.length} similar
+              question(s)
             </small>
             {col.result.experts.length > 0 ? (
               <div className="stack-sm">
-                <strong>Experts :</strong>
+                <strong>Experts:</strong>
                 {col.result.experts.slice(0, 5).map((ex, idx) => (
                   <div key={ex.user_id} className="card-muted stack-xs">
                     <div className="row-between">
@@ -157,11 +157,11 @@ export function CompareAclPage() {
                 ))}
               </div>
             ) : (
-              <p className="muted">Aucun expert trouvé.</p>
+              <p className="muted">No experts found.</p>
             )}
             {col.result.similar_questions.length > 0 ? (
               <div className="stack-sm">
-                <strong>Questions similaires :</strong>
+                <strong>Similar questions:</strong>
                 {col.result.similar_questions.slice(0, 3).map((sq) => (
                   <div key={sq.id} className="card-muted stack-xs">
                     <small>{sq.question_text}</small>
@@ -187,11 +187,11 @@ export function CompareAclPage() {
         <div>
           <h1 className="row">
             <Icon name="scale" size={24} />
-            <span>Double vue ACL (comparaison côte à côte)</span>
+            <span>Dual ACL View (side-by-side comparison)</span>
           </h1>
           <p className="page-subtitle">
-            Exécute la même requête sous deux habilitations distinctes pour vérifier l&apos;absence
-            totale de fuite d&apos;existence sur les projets et questions restreints.
+            Runs the same query under two distinct security clearances to verify zero existence
+            leakage on restricted projects and questions.
           </p>
         </div>
       </header>
@@ -204,19 +204,19 @@ export function CompareAclPage() {
         }}
       >
         <label className="field">
-          <span>Recherche partagée</span>
+          <span>Shared search query</span>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Saisissez votre requête…"
+            placeholder="Enter your query…"
           />
         </label>
         <div className="grid-2">
           <label className="field">
-            <span>Profil gauche (ex. standard)</span>
+            <span>Left profile (e.g. standard)</span>
             <select value={leftUserId} onChange={(e) => setLeftUserId(e.target.value)}>
-              <option value="">Choisir un utilisateur…</option>
+              <option value="">Choose a user…</option>
               {devUsers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name} [{u.group_codes.join(", ")}]
@@ -225,9 +225,9 @@ export function CompareAclPage() {
             </select>
           </label>
           <label className="field">
-            <span>Profil droit (ex. habilitation étendue)</span>
+            <span>Right profile (e.g. extended clearance)</span>
             <select value={rightUserId} onChange={(e) => setRightUserId(e.target.value)}>
-              <option value="">Choisir un utilisateur…</option>
+              <option value="">Choose a user…</option>
               {devUsers.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name} [{u.group_codes.join(", ")}]
@@ -243,7 +243,7 @@ export function CompareAclPage() {
             disabled={loading || !leftUserId || !rightUserId || query.trim().length < 2}
           >
             <Icon name="scale" size={15} />
-            <span>{loading ? "Comparaison en cours…" : "Lancer la comparaison"}</span>
+            <span>{loading ? "Comparing…" : "Run comparison"}</span>
           </button>
         </div>
       </form>

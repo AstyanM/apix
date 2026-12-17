@@ -43,21 +43,20 @@ interface SearchBarProps {
 
 const SAMPLE_PROMPTS: { label: string; prompt: string }[] = [
   {
-    label: "Certificat de sécurité",
-    prompt: "Comment renouveler un certificat de sécurité sur nos serveurs ?",
+    label: "Security certificate",
+    prompt: "How do I renew a security certificate (PKI / mTLS) on our servers?",
   },
   {
-    label: "Conservation données & RGPD",
-    prompt: "Quelle est la durée de conservation des logs et données personnelles (RGPD / CSE) ?",
+    label: "Data retention & GDPR",
+    prompt: "What is the retention period for logs and personal data (GDPR / Works Council)?",
   },
   {
-    label: "Déploiement Docker",
-    prompt: "Comment déployer une application avec Docker et Kubernetes ?",
+    label: "Docker deployment",
+    prompt: "How do I deploy an application with Docker and Kubernetes?",
   },
   {
-    label: "Recherche PostgreSQL",
-    prompt:
-      "Comment optimiser une base de données PostgreSQL pour rechercher dans 500 000 documents ?",
+    label: "PostgreSQL search",
+    prompt: "How can I optimize a PostgreSQL database to search across 500,000 documents?",
   },
 ];
 
@@ -110,17 +109,17 @@ export function SearchBar({
   return (
     <section
       className={compact ? "ask-hero-compact stack" : "ask-hero-wrap honeycomb-bg"}
-      aria-label="Recherche de collègues et de questions passées"
+      aria-label="Search for colleagues and past questions"
     >
       {!compact ? (
         <div className="ask-hero-heading">
           <h1 className="ask-hero-title">
             <ApixLogo size={40} showWordmark={false} />
-            <span>Qui peut vous aider aujourd&apos;hui ?</span>
+            <span>Who can help you today?</span>
           </h1>
           <p className="ask-hero-lead">
-            Décrivez votre besoin : <strong>{appTitle}</strong> vous met en relation avec les bons
-            collègues.
+            Describe what you need: <strong>{appTitle}</strong> connects you with the right
+            colleagues.
           </p>
         </div>
       ) : null}
@@ -133,13 +132,13 @@ export function SearchBar({
         }}
       >
         <label htmlFor="ask-prompt-input" className="sr-only">
-          Décrivez votre question ou votre besoin
+          Describe your question or need
         </label>
         <textarea
           id="ask-prompt-input"
           className={compact ? "prompt-textarea prompt-textarea-compact" : "prompt-textarea"}
           rows={compact ? 3 : 5}
-          placeholder="Ex : Bonjour, je cherche quelqu'un qui sait comment renouveler un certificat, ou qui connaît la durée de conservation des logs…"
+          placeholder="e.g. Hi, I'm looking for someone who knows how to renew a PKI certificate, or knows our log retention policy…"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
         />
@@ -147,10 +146,10 @@ export function SearchBar({
         {urgencyLevel === "critical" && requireReasonForCritical ? (
           <div className="mt-2 mb-0">
             <label className="field">
-              <span>Pourquoi est-ce urgent ? (obligatoire)</span>
+              <span>Why is this urgent? (required)</span>
               <input
                 type="text"
-                placeholder="Ex : Blocage sur une livraison client aujourd'hui"
+                placeholder="e.g. Blocking a client delivery today"
                 value={urgencyReason}
                 onChange={(e) => onUrgencyReasonChange(e.target.value)}
               />
@@ -161,12 +160,12 @@ export function SearchBar({
         <div className="prompt-toolbar">
           <div className="prompt-chips">
             <select
-              aria-label="Filtrer par service"
+              aria-label="Filter by department"
               className={`prompt-chip-select ${departmentId ? "prompt-chip-select-active" : ""}`.trim()}
               value={departmentId}
               onChange={(e) => onDepartmentChange(e.target.value)}
             >
-              <option value="">Tous les services</option>
+              <option value="">All departments</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -183,14 +182,14 @@ export function SearchBar({
             >
               <Icon name="filter" size={14} />
               <span>
-                Plus d&apos;options{activeOptionsCount > 0 ? ` (${activeOptionsCount})` : ""}
+                More options{activeOptionsCount > 0 ? ` (${activeOptionsCount})` : ""}
               </span>
             </button>
           </div>
 
           <button type="submit" className="btn-search-primary" disabled={loading}>
             <Icon name="search" size={16} />
-            <span>{loading ? "Recherche…" : "Rechercher"}</span>
+            <span>{loading ? "Searching…" : "Search"}</span>
           </button>
         </div>
 
@@ -199,7 +198,7 @@ export function SearchBar({
             <div className="grid-2">
               {urgencyEnabled ? (
                 <label className="field">
-                  <span>Priorité de la demande</span>
+                  <span>Request priority</span>
                   <select
                     value={urgencyLevel}
                     onChange={(e) => onUrgencyChange(e.target.value as UrgencyLevel)}
@@ -215,14 +214,14 @@ export function SearchBar({
 
               {restrictedAllowed ? (
                 <label className="field">
-                  <span>Qui peut voir cette question ?</span>
+                  <span>Who can view this question?</span>
                   <select
                     value={visibility}
                     onChange={(e) => onVisibilityChange(e.target.value as QuestionVisibility)}
                   >
-                    <option value="public">Toute l&apos;entreprise</option>
+                    <option value="public">Entire organization</option>
                     <option value="restricted" disabled={securityGroups.length === 0}>
-                      Uniquement certains groupes
+                      Specific security groups only
                     </option>
                   </select>
                 </label>
@@ -232,7 +231,7 @@ export function SearchBar({
             {restrictedAllowed && visibility === "restricted" ? (
               <div className="stack-xs">
                 <small>
-                  <strong>Groupes autorisés (obligatoire) :</strong>
+                  <strong>Authorized groups (required):</strong>
                 </small>
                 <div className="row-md">
                   {securityGroups.map((g) => (
@@ -256,7 +255,7 @@ export function SearchBar({
                   checked={isTemporary}
                   onChange={(e) => onIsTemporaryChange(e.target.checked)}
                 />
-                <span>Question ponctuelle (archivée après {defaultTempDays} jours)</span>
+                <span>Temporary question (archived after {defaultTempDays} days)</span>
               </label>
               <label className="inline-check">
                 <input
@@ -264,7 +263,7 @@ export function SearchBar({
                   checked={isPrivateEphemeral}
                   onChange={(e) => onIsPrivateEphemeralChange(e.target.checked)}
                 />
-                <span>Garder privée (ne pas proposer aux autres)</span>
+                <span>Keep private (do not suggest to others)</span>
               </label>
               <label className="inline-check">
                 <input
@@ -272,7 +271,7 @@ export function SearchBar({
                   checked={includeExpired}
                   onChange={(e) => onIncludeExpiredChange(e.target.checked)}
                 />
-                <span>Afficher aussi les anciennes questions expirées</span>
+                <span>Also show expired past questions</span>
               </label>
             </div>
           </div>
@@ -281,9 +280,9 @@ export function SearchBar({
 
       <div
         className={`prompt-suggestions ${compact ? "prompt-suggestions-inline" : ""}`.trim()}
-        aria-label="Exemples de questions"
+        aria-label="Sample questions"
       >
-        <small className="muted">Essayer un exemple :</small>
+        <small className="muted">Try an example:</small>
         {SAMPLE_PROMPTS.map((sample) => (
           <button
             key={sample.label}

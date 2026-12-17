@@ -18,21 +18,21 @@ interface ExpertCardProps {
 }
 
 function badgeToneForShield(label: string): BadgeTone {
-  if (label.includes("Très sollicité")) return "amber";
+  if (label.includes("Heavily solicited") || label.includes("Très sollicité")) return "amber";
   if (label.includes("Focus")) return "danger";
-  if (label.includes("Urgences")) return "warn";
-  if (label === "Disponible") return "ok";
+  if (label.includes("Urgent") || label.includes("Urgences")) return "warn";
+  if (label === "Available" || label === "Disponible") return "ok";
   return "neutral";
 }
 
 function sourceLabel(src: string): string {
   switch (src) {
     case "initiative":
-      return "Projet";
+      return "Project";
     case "skill":
-      return "Compétence";
+      return "Skill";
     case "job_description":
-      return "Poste";
+      return "Role";
     default:
       return src;
   }
@@ -77,7 +77,7 @@ export function ExpertCard({
           <div className="stack-xs">
             <h3>{expert.full_name}</h3>
             <small className="text-secondary">
-              {expert.job_title ?? "Poste non renseigné"} · {expert.department_name}
+              {expert.job_title ?? "Role not specified"} · {expert.department_name}
             </small>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function ExpertCard({
 
       {expert.shield.is_heavily_solicited && alternativeExpertName ? (
         <small className="text-warn">
-          Très sollicité cette semaine, vous pouvez aussi contacter{" "}
+          Heavily solicited this week, you can also contact{" "}
           <strong>{alternativeExpertName}</strong>.
         </small>
       ) : null}
@@ -101,7 +101,7 @@ export function ExpertCard({
       {visibleEvidence.length > 0 ? (
         <div>
           <small className="text-secondary">
-            <strong>Pourquoi ce profil est recommandé :</strong>
+            <strong>Why this profile is recommended:</strong>
           </small>
           <div className="evidence-pills">
             {visibleEvidence.map((ev, idx) => (
@@ -110,7 +110,7 @@ export function ExpertCard({
                 className={`evidence-pill ${ev.visibility === "restricted" ? "evidence-pill-restricted" : ""}`.trim()}
               >
                 <Icon name={sourceIcon(ev.source)} size={13} />
-                <span className="evidence-pill-kind">{sourceLabel(ev.source)} :</span>
+                <span className="evidence-pill-kind">{sourceLabel(ev.source)}:</span>
                 <span>{ev.label}</span>
                 {ev.visibility === "restricted" ? <Icon name="lock" size={11} /> : null}
               </span>
@@ -123,7 +123,7 @@ export function ExpertCard({
         <div className="alert alert-warn mb-0">
           <Icon name="alert" size={16} />
           <div className="alert-body">
-            <strong>Restriction de priorité :</strong> {expert.urgency_check.reason}
+            <strong>Priority restriction:</strong> {expert.urgency_check.reason}
           </div>
         </div>
       ) : null}
@@ -139,12 +139,12 @@ export function ExpertCard({
               onClick={() => onRequestContact(expert.user_id)}
             >
               <Icon name="messages" size={15} />
-              <span>{isContacting ? "Préparation…" : "Mettre en relation"}</span>
+              <span>{isContacting ? "Preparing…" : "Reach out"}</span>
             </button>
           ) : (
             <button type="button" className="ok" onClick={onToggleContact}>
               <Icon name="check" size={15} />
-              <span>{isContactOpen ? "Fermer le message" : "Ouvrir le message"}</span>
+              <span>{isContactOpen ? "Close message" : "Open message"}</span>
             </button>
           )}
         </div>
@@ -153,7 +153,7 @@ export function ExpertCard({
       {useInlineContact && isContactOpen ? (
         <ContactPanel
           contact={expert.contact}
-          title={`Message pour ${expert.full_name}`}
+          title={`Message for ${expert.full_name}`}
         />
       ) : null}
     </article>

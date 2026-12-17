@@ -13,22 +13,22 @@ export function ScoreWaterfall({ breakdown, shield }: ScoreWaterfallProps) {
   const reroutingValue = breakdown.rerouting_bonus;
   const rawSegments = [
     {
-      label: "Projets",
+      label: "Projects",
       value: Math.max(0, breakdown.weighted_initiatives),
       className: "wf-initiatives",
-      title: `Projets : ${breakdown.weighted_initiatives.toFixed(3)}`,
+      title: `Projects: ${breakdown.weighted_initiatives.toFixed(3)}`,
     },
     {
-      label: "Compétences",
+      label: "Skills",
       value: Math.max(0, breakdown.weighted_skills),
       className: "wf-skills",
-      title: `Compétences : ${breakdown.weighted_skills.toFixed(3)}`,
+      title: `Skills: ${breakdown.weighted_skills.toFixed(3)}`,
     },
     {
-      label: "Fiche de poste",
+      label: "Job description",
       value: Math.max(0, breakdown.weighted_job_description),
       className: "wf-job",
-      title: `Fiche de poste : ${breakdown.weighted_job_description.toFixed(3)}`,
+      title: `Job description: ${breakdown.weighted_job_description.toFixed(3)}`,
     },
   ];
 
@@ -37,7 +37,7 @@ export function ScoreWaterfall({ breakdown, shield }: ScoreWaterfallProps) {
       label: "Rerouting",
       value: Math.abs(reroutingValue),
       className: reroutingValue >= 0 ? "wf-rerouting-pos" : "wf-rerouting-neg",
-      title: `Rerouting : ${reroutingValue >= 0 ? "+" : ""}${reroutingValue.toFixed(3)}`,
+      title: `Rerouting: ${reroutingValue >= 0 ? "+" : ""}${reroutingValue.toFixed(3)}`,
     });
   }
 
@@ -63,7 +63,7 @@ export function ScoreWaterfall({ breakdown, shield }: ScoreWaterfallProps) {
         viewBox="0 0 100 10"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Décomposition du score : projets ${breakdown.weighted_initiatives.toFixed(3)}, compétences ${breakdown.weighted_skills.toFixed(3)}, fiche de poste ${breakdown.weighted_job_description.toFixed(3)}, rerouting ${reroutingValue >= 0 ? "+" : ""}${reroutingValue.toFixed(3)}`}
+        aria-label={`Score breakdown: projects ${breakdown.weighted_initiatives.toFixed(3)}, skills ${breakdown.weighted_skills.toFixed(3)}, job description ${breakdown.weighted_job_description.toFixed(3)}, rerouting ${reroutingValue >= 0 ? "+" : ""}${reroutingValue.toFixed(3)}`}
       >
         {positioned.map((seg) => (
           <rect
@@ -80,13 +80,13 @@ export function ScoreWaterfall({ breakdown, shield }: ScoreWaterfallProps) {
       </svg>
       <div className="waterfall-legend">
         <span className="waterfall-legend-item">
-          <span className="waterfall-swatch wf-initiatives" aria-hidden="true" /> Projets
+          <span className="waterfall-swatch wf-initiatives" aria-hidden="true" /> Projects
         </span>
         <span className="waterfall-legend-item">
-          <span className="waterfall-swatch wf-skills" aria-hidden="true" /> Compétences
+          <span className="waterfall-swatch wf-skills" aria-hidden="true" /> Skills
         </span>
         <span className="waterfall-legend-item">
-          <span className="waterfall-swatch wf-job" aria-hidden="true" /> Poste
+          <span className="waterfall-swatch wf-job" aria-hidden="true" /> Role
         </span>
         {reroutingValue !== 0 ? (
           <span className="waterfall-legend-item">
@@ -100,7 +100,7 @@ export function ScoreWaterfall({ breakdown, shield }: ScoreWaterfallProps) {
         ) : null}
         {shield.is_heavily_solicited ? (
           <span className="waterfall-legend-item">
-            Lissage ×{compression.toFixed(2)} ({shield.load_7d}/{shield.weekly_quota_max})
+            Smoothing ×{compression.toFixed(2)} ({shield.load_7d}/{shield.weekly_quota_max})
           </span>
         ) : null}
       </div>

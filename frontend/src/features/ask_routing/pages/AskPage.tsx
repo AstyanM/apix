@@ -87,14 +87,14 @@ export function AskPage({ onOpenFeedback }: AskPageProps) {
           <div className="row-between">
             <span>{s.notice}</span>
             <button type="button" className="btn-sm" onClick={onOpenFeedback}>
-              Voir Mes échanges →
+              View My exchanges →
             </button>
           </div>
         </Alert>
       ) : null}
 
       {s.loading ? (
-        <SkeletonList count={3} label="Recherche des collègues les plus pertinents…" />
+        <SkeletonList count={3} label="Searching for the most relevant colleagues…" />
       ) : s.results ? (
         <div className="stack-lg" aria-live="polite">
           {s.results.similar_questions.length > 0 ? (
@@ -106,11 +106,11 @@ export function AskPage({ onOpenFeedback }: AskPageProps) {
           ) : null}
 
           <section aria-labelledby="experts-heading" className="stack">
-            <h2 id="experts-heading">Collègues recommandés ({experts.length})</h2>
+            <h2 id="experts-heading">Recommended colleagues ({experts.length})</h2>
 
             {experts.length === 0 ? (
               <p className="card-muted muted">
-                Aucun collègue ne correspond aux filtres sélectionnés.
+                No colleagues match the selected filters.
               </p>
             ) : (
               experts.map((expert: ExpertRecommendation) => {
@@ -145,7 +145,7 @@ export function AskPage({ onOpenFeedback }: AskPageProps) {
       <ContactModal
         open={activeContactExpert !== null}
         contact={activeContactExpert?.contact ?? null}
-        targetName={activeContactExpert?.full_name ?? "le collègue"}
+        targetName={activeContactExpert?.full_name ?? "colleague"}
         onClose={() => s.setActiveContactTargetId(null)}
       />
     </div>

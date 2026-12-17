@@ -40,7 +40,7 @@ const sampleExpert: ExpertRecommendation = {
     load_multiplier: 0.54,
     availability_multiplier: 1.0,
     combined_multiplier: 0.54,
-    badges: ["Disponible", "Très sollicité cette semaine"],
+    badges: ["Available", "Heavily solicited this week"],
   },
   urgency_check: { allowed: true, level: "normal", reason: null },
   evidence: [
@@ -87,11 +87,11 @@ describe("ExpertCard", () => {
       />,
     );
     expect(screen.getByText("Nadia Benali")).toBeInTheDocument();
-    expect(screen.getByText("Très sollicité cette semaine")).toBeInTheDocument();
+    expect(screen.getByText("Heavily solicited this week")).toBeInTheDocument();
     expect(screen.getByText("Infrastructure à Clés Publiques (PKI)")).toBeInTheDocument();
     expect(screen.queryByText(/Référente finale redirigée/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/90 %/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Comprendre le classement/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/90%/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Understand the ranking/)).not.toBeInTheDocument();
     expect(screen.queryByText(/#1/)).not.toBeInTheDocument();
   });
 
@@ -103,7 +103,7 @@ describe("ExpertCard", () => {
           urgency_check: {
             allowed: false,
             level: "high",
-            reason: "Écart hiérarchique trop élevé",
+            reason: "Hierarchy gap too high",
           },
         }}
         isContactOpen={false}
@@ -112,8 +112,8 @@ describe("ExpertCard", () => {
         onToggleContact={vi.fn()}
       />,
     );
-    expect(screen.getByText(/Écart hiérarchique trop élevé/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Mettre en relation/ })).toBeDisabled();
+    expect(screen.getByText(/Hierarchy gap too high/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Reach out/ })).toBeDisabled();
 
     rerender(
       <ExpertCard
@@ -125,6 +125,6 @@ describe("ExpertCard", () => {
         onToggleContact={vi.fn()}
       />,
     );
-    expect(screen.getByRole("button", { name: /Préparation/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Preparing/ })).toBeDisabled();
   });
 });
