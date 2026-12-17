@@ -2387,8 +2387,8 @@ summary:hover {
 /* === Ruche des Relations (HiveFlowGraph) === */
 .hive-dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.95fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+  gap: var(--space-4);
   align-items: stretch;
 }
 
@@ -2399,26 +2399,77 @@ summary:hover {
 }
 
 .hive-canvas {
-  background: var(--color-surface-subtle);
+  background-color: var(--color-surface);
+  background-image: radial-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 18px 18px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: 360px;
 }
 
 .hive-container {
   width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
   overflow-x: auto;
 }
 
 .hive-svg {
-  max-width: 680px;
+  max-width: 660px;
   width: 100%;
   display: block;
   margin: 0 auto;
+}
+
+.hive-edge-path {
+  fill: none;
+  stroke-linecap: round;
+  transition: opacity 150ms ease, stroke 150ms ease;
+}
+
+.hive-edge-primary {
+  stroke: var(--apix-amber-500);
+  stroke-opacity: 0.92;
+}
+
+.hive-edge-muted {
+  stroke: var(--color-border-strong);
+  stroke-opacity: 0.72;
+}
+
+.hive-arrow-amber {
+  stroke: var(--apix-amber-500);
+}
+
+.hive-arrow-muted {
+  stroke: var(--color-border-strong);
+}
+
+.hive-edge-pill-bg {
+  fill: var(--color-surface);
+  stroke-width: 1;
+}
+
+.hive-edge-pill-bg.hive-edge-primary {
+  stroke: var(--apix-amber-500);
+}
+
+.hive-edge-pill-bg.hive-edge-muted {
+  stroke: var(--color-border-strong);
+}
+
+.hive-edge-pill-text {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .hive-hex {
@@ -2430,20 +2481,120 @@ summary:hover {
   outline: none;
 }
 
+.hive-hex-shape {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.25;
+  transition: fill 150ms ease, stroke 150ms ease, stroke-width 150ms ease;
+}
+
+.hive-hex:hover .hive-hex-shape {
+  stroke: var(--apix-amber-500);
+  stroke-width: 1.65;
+}
+
+.hive-hex:focus-visible .hive-hex-shape {
+  stroke: var(--color-focus-ring);
+  stroke-width: 2.25;
+}
+
+.hive-hex-selected .hive-hex-shape {
+  fill: var(--apix-amber-100);
+  stroke: var(--apix-amber-500);
+  stroke-width: 2;
+}
+
+.hive-hex-halo {
+  fill: none;
+  stroke: var(--apix-amber-500);
+  stroke-width: 1.25;
+  stroke-opacity: 0.4;
+}
+
+.hive-hex-dot {
+  fill: var(--apix-amber-500);
+}
+
+.hive-hex-silo .hive-hex-shape {
+  fill: var(--color-surface-subtle);
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 4 3;
+}
+
+.hive-hex-title {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--color-text);
+}
+
+.hive-hex-meta {
+  font-family: var(--font-mono);
+  font-size: 7.75px;
+  font-weight: 500;
+  fill: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hive-hex-selected .hive-hex-meta {
+  fill: var(--apix-amber-600);
+}
+
 .hive-hex-dimmed {
-  opacity: 0.35;
+  opacity: 0.28;
 }
 
 .hive-edge-dimmed {
-  opacity: 0.14;
+  opacity: 0.09;
 }
 
-.hive-hex-silo {
-  stroke-dasharray: 5 3;
+.hive-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.hive-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hive-legend-swatch {
+  display: inline-block;
+}
+
+.hive-legend-line {
+  width: 16px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--apix-amber-500);
+}
+
+.hive-legend-active {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+}
+
+.hive-legend-silo {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-surface-subtle);
+  border: 1.5px dashed var(--color-border-strong);
 }
 
 .hive-insights {
-  background: var(--color-surface-subtle);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
@@ -2455,21 +2606,26 @@ summary:hover {
 .hive-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
 }
 
 .hive-kpi-box {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  padding: var(--space-1) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+.hive-kpi-box:first-child {
+  padding-left: 0;
+}
+
+.hive-kpi-box + .hive-kpi-box {
+  border-left: 1px solid var(--color-border);
+}
+
 .hive-kpi-value {
-  font-size: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
@@ -2480,20 +2636,89 @@ summary:hover {
   color: var(--color-text-muted);
 }
 
+.hive-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.hive-section-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
 .hive-collab-list {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hive-collab-row {
+  padding: var(--space-1) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hive-collab-name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.hive-collab-count {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--apix-amber-600);
+}
+
+progress.apix-progress.hive-progress {
+  height: 4px;
+  border: none;
+}
+
+.hive-topics {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.hive-collab-item {
-  background: var(--color-surface);
+.hive-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.28rem 0.6rem;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.hive-topic-chip:hover {
+  border-color: var(--apix-amber-500);
+  color: var(--color-text);
+}
+
+.hive-topic-chip-active {
+  background: var(--apix-amber-100);
+  border-color: var(--apix-amber-500);
+  color: var(--apix-amber-600);
+  font-weight: 600;
+}
+
+.hive-silo-note {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+}
+
+.hive-silo-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
 }
 
 .hive-toolbar {

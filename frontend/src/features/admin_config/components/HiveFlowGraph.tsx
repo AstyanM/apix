@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Badge } from "../../../shared/components/Badge";
 import { Icon } from "../../../shared/components/Icon";
 
 export interface DepartmentFlow {
@@ -26,12 +25,17 @@ interface AggregatedEdge {
   rerouted: number;
 }
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 /** Retourne les coordonnées (x, y) d'un hexagone dans une disposition équilibrée. */
 function computePositions(
   departments: string[],
   hexRadius: number,
-): { positions: Map<string, { x: number; y: number }>; viewBox: string } {
-  const map = new Map<string, { x: number; y: number }>();
+): { positions: Map<string, Point>; viewBox: string } {
+  const map = new Map<string, Point>();
 
   if (departments.length === 0) {
     return { positions: map, viewBox: "0 0 400 220" };
@@ -39,7 +43,7 @@ function computePositions(
 
   if (departments.length <= 7) {
     // Disposition circulaire harmonieuse autour du centre (idéale pour 2 à 7 services)
-    const ringRadius = departments.length <= 3 ? 115 : departments.length <= 5 ? 140 : 158;
+    const ringRadius = departments.length <= 3 ? 122 : departments.length <= 5 ? 148 : 168;
     departments.forEach((dept, idx) => {
       if (departments.length === 7 && idx === 0) {
         map.set(dept, { x: 0, y: 0 });
@@ -55,7 +59,7 @@ function computePositions(
     });
   } else {
     // Grille hexagonale aérée pour les grandes organisations
-    const spacing = 84;
+    const spacing = 88;
     const cols = Math.max(3, Math.ceil(Math.sqrt(departments.length * 1.4)));
     departments.forEach((dept, i) => {
       const col = i % cols;
@@ -78,21 +82,46 @@ function computePositions(
     maxY = Math.max(maxY, pos.y + hexRadius);
   }
 
-  const pad = 42;
+  const pad = 46;
   return {
     positions: map,
     viewBox: `${minX - pad} ${minY - pad} ${maxX - minX + pad * 2} ${maxY - minY + pad * 2}`,
   };
 }
 
-/** Génère les points d'un polygone hexagonal (pointe en haut). */
-function hexPoints(cx: number, cy: number, size: number): string {
-  const pts: string[] = [];
+/** Génère un chemin SVG d'hexagone (pointe en haut) aux sommets légèrement arrondis. */
+function roundedHexPath(cx: number, cy: number, radius: number, cornerRadius = 7): string {
+  const vertices: Point[] = [];
   for (let i = 0; i < 6; i++) {
     const angle = (Math.PI / 180) * (60 * i - 30);
-    pts.push(`${(cx + size * Math.cos(angle)).toFixed(1)},${(cy + size * Math.sin(angle)).toFixed(1)}`);
+    vertices.push({
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    });
   }
-  return pts.join(" ");
+
+  const segments: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    const prev = vertices[(i + 5) % 6];
+    const curr = vertices[i];
+    const next = vertices[(i + 1) % 6];
+    if (!prev || !curr || !next) continue;
+
+    const dPrev = Math.hypot(prev.x - curr.x, prev.y - curr.y) || 1;
+    const dNext = Math.hypot(next.x - curr.x, next.y - curr.y) || 1;
+    const cr = Math.min(cornerRadius, dPrev * 0.4, dNext * 0.4);
+
+    const ax = curr.x + ((prev.x - curr.x) / dPrev) * cr;
+    const ay = curr.y + ((prev.y - curr.y) / dPrev) * cr;
+    const bx = curr.x + ((next.x - curr.x) / dNext) * cr;
+    const by = curr.y + ((next.y - curr.y) / dNext) * cr;
+
+    segments.push(
+      `${i === 0 ? "M" : "L"} ${ax.toFixed(2)} ${ay.toFixed(2)} Q ${curr.x.toFixed(2)} ${curr.y.toFixed(2)} ${bx.toFixed(2)} ${by.toFixed(2)}`,
+    );
+  }
+  segments.push("Z");
+  return segments.join(" ");
 }
 
 /** Découpe un nom de service sur 1 ou 2 lignes lisibles dans une alvéole SVG. */
@@ -161,12 +190,13 @@ function downloadCsv(flows: DepartmentFlow[], filename: string): void {
 }
 
 /**
- * Carte interactive en alvéoles des échanges anonymisés entre services,
- * accompagnée d'un panneau de synthèse actionnable et d'un export CSV local.
+ * Carte interactive minimaliste en alvéoles des échanges anonymisés entre services,
+ * accompagnée d'un panneau de synthèse épuré et d'un export CSV local.
  */
 export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProps) {
   const [skillFilter, setSkillFilter] = useState("Tous");
   const [selectedDept, setSelectedDept] = useState<string | null>(null);
+  const [hoveredDept, setHoveredDept] = useState<string | null>(null);
 
   const departments = useMemo(() => {
     const set = new Set<string>(departmentNames);
@@ -266,16 +296,18 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
 
   const activeSelectedDept =
     selectedDept && departments.includes(selectedDept) ? selectedDept : null;
+  const focusDept =
+    activeSelectedDept ?? (hoveredDept && departments.includes(hoveredDept) ? hoveredDept : null);
 
-  const connectedToSelected = useMemo(() => {
-    if (!activeSelectedDept) return new Set<string>();
-    const set = new Set<string>([activeSelectedDept]);
+  const connectedToFocus = useMemo(() => {
+    if (!focusDept) return new Set<string>();
+    const set = new Set<string>([focusDept]);
     for (const e of aggregated) {
-      if (e.source === activeSelectedDept) set.add(e.target);
-      if (e.target === activeSelectedDept) set.add(e.source);
+      if (e.source === focusDept) set.add(e.target);
+      if (e.target === focusDept) set.add(e.source);
     }
     return set;
-  }, [activeSelectedDept, aggregated]);
+  }, [focusDept, aggregated]);
 
   const selectedDeptFlows = useMemo(() => {
     if (!activeSelectedDept) return [];
@@ -305,7 +337,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
     return Array.from(map.values()).sort((a, b) => b.total - a.total);
   }, [activeSelectedDept, aggregated]);
 
-  const hexRadius = 50;
+  const hexRadius = 52;
   const { positions, viewBox } = useMemo(
     () => computePositions(departments, hexRadius),
     [departments],
@@ -344,7 +376,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               Afficher tous les services
             </button>
           ) : (
-            <small className="muted">Cliquez sur un service pour explorer ses échanges</small>
+            <small className="muted">Survolez ou cliquez sur une alvéole</small>
           )}
         </div>
         <button
@@ -366,7 +398,7 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
       </div>
 
       <div className="hive-dashboard">
-        {/* Carte SVG en alvéoles */}
+        {/* Carte SVG minimaliste en alvéoles */}
         <div className="hive-canvas">
           <div className="hive-container">
             <svg
@@ -374,51 +406,64 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               viewBox={viewBox}
               role="img"
               aria-label="Carte des échanges entre services"
+              onClick={() => setSelectedDept(null)}
             >
               <defs>
-                <filter id="hive-shadow" x="-15%" y="-15%" width="130%" height="130%">
-                  <feDropShadow dx="0" dy="3" stdDeviation="4" floodColor="#1E293B" floodOpacity="0.12" />
-                </filter>
                 <marker
                   id="hive-arrow-amber"
+                  markerUnits="userSpaceOnUse"
                   markerWidth="7"
                   markerHeight="7"
-                  refX="6"
+                  refX="5.5"
                   refY="3.5"
                   orient="auto"
                 >
-                  <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#E29B35" />
+                  <path
+                    d="M1,1.2 L5.8,3.5 L1,5.8"
+                    fill="none"
+                    className="hive-arrow-amber"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </marker>
                 <marker
-                  id="hive-arrow-slate"
+                  id="hive-arrow-muted"
+                  markerUnits="userSpaceOnUse"
                   markerWidth="7"
                   markerHeight="7"
-                  refX="6"
+                  refX="5.5"
                   refY="3.5"
                   orient="auto"
                 >
-                  <path d="M0,0.5 L6.5,3.5 L0,6.5 Z" fill="#64748B" />
+                  <path
+                    d="M1,1.2 L5.8,3.5 L1,5.8"
+                    fill="none"
+                    className="hive-arrow-muted"
+                    strokeWidth="1.35"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </marker>
               </defs>
 
-              {/* Liens orientés entre services */}
+              {/* Flux orientés entre services */}
               {aggregated.map((edge, idx) => {
                 const src = positions.get(edge.source);
                 const tgt = positions.get(edge.target);
                 if (!src || !tgt) return null;
 
                 const isHighlighted =
-                  activeSelectedDept === null ||
-                  edge.source === activeSelectedDept ||
-                  edge.target === activeSelectedDept;
+                  focusDept === null || edge.source === focusDept || edge.target === focusDept;
                 const isPrimary =
-                  activeSelectedDept !== null
+                  focusDept !== null
                     ? isHighlighted
-                    : edge.count >= Math.max(2, maxEdgeCount * 0.6);
+                    : edge.count >= Math.max(2, maxEdgeCount * 0.55);
 
-                const strokeWidth = 1.8 + (edge.count / maxEdgeCount) * 3.4;
-                const strokeColor = isPrimary ? "#E29B35" : "#64748B";
-                const marker = isPrimary ? "url(#hive-arrow-amber)" : "url(#hive-arrow-slate)";
+                const strokeWidth = 1.25 + (edge.count / maxEdgeCount) * 1.45;
+                const edgeClass = isPrimary ? "hive-edge-primary" : "hive-edge-muted";
+                const marker = isPrimary ? "url(#hive-arrow-amber)" : "url(#hive-arrow-muted)";
+                const showBadge = focusDept === null ? true : isHighlighted;
 
                 if (edge.source === edge.target) {
                   const loopY = src.y - hexRadius;
@@ -428,11 +473,9 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                       className={isHighlighted ? undefined : "hive-edge-dimmed"}
                     >
                       <path
-                        d={`M ${src.x - 14} ${loopY + 4} C ${src.x - 32} ${loopY - 26}, ${src.x + 32} ${loopY - 26}, ${src.x + 14} ${loopY + 4}`}
-                        fill="none"
-                        stroke={strokeColor}
+                        d={`M ${(src.x - 11).toFixed(1)} ${(loopY + 4).toFixed(1)} C ${(src.x - 24).toFixed(1)} ${(loopY - 22).toFixed(1)}, ${(src.x + 24).toFixed(1)} ${(loopY - 22).toFixed(1)}, ${(src.x + 11).toFixed(1)} ${(loopY + 4).toFixed(1)}`}
+                        className={`hive-edge-path ${edgeClass}`}
                         strokeWidth={strokeWidth}
-                        strokeLinecap="round"
                         markerEnd={marker}
                       />
                       <title>{`Interne ${edge.source} : ${edge.count} échange(s), ${edge.resolved} résolu(s)`}</title>
@@ -448,16 +491,15 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                 const edgeOffset = Math.min(hexRadius + 2, dist * 0.34);
                 const startX = src.x + ux * edgeOffset;
                 const startY = src.y + uy * edgeOffset;
-                const endX = tgt.x - ux * (edgeOffset + 6);
-                const endY = tgt.y - uy * (edgeOffset + 6);
+                const endX = tgt.x - ux * (edgeOffset + 5);
+                const endY = tgt.y - uy * (edgeOffset + 5);
 
-                // Courbure douce pour distinguer les allers-retours
+                // Courbure légère pour séparer proprement les allers-retours
                 const nx = -uy;
                 const ny = ux;
-                const curve = Math.min(26, dist * 0.14);
+                const curve = Math.min(24, dist * 0.13);
                 const ctrlX = (startX + endX) / 2 + nx * curve;
                 const ctrlY = (startY + endY) / 2 + ny * curve;
-                // Point exact au milieu de la courbe de Bézier quadratique (t = 0.5)
                 const labelX = 0.25 * startX + 0.5 * ctrlX + 0.25 * endX;
                 const labelY = 0.25 * startY + 0.5 * ctrlY + 0.25 * endY;
 
@@ -468,31 +510,30 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                   >
                     <path
                       d={`M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`}
-                      fill="none"
-                      stroke={strokeColor}
+                      className={`hive-edge-path ${edgeClass}`}
                       strokeWidth={strokeWidth}
-                      strokeLinecap="round"
-                      strokeOpacity={isPrimary ? 0.92 : 0.6}
                       markerEnd={marker}
                     />
-                    <circle
-                      cx={labelX}
-                      cy={labelY}
-                      r="10"
-                      fill="#FAF8F3"
-                      stroke={strokeColor}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={labelX}
-                      y={labelY + 3.5}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight="700"
-                      fill="#1E293B"
-                    >
-                      {edge.count}
-                    </text>
+                    {showBadge ? (
+                      <>
+                        <rect
+                          x={(labelX - 11).toFixed(1)}
+                          y={(labelY - 7.5).toFixed(1)}
+                          width="22"
+                          height="15"
+                          rx="7.5"
+                          className={`hive-edge-pill-bg ${edgeClass}`}
+                        />
+                        <text
+                          x={labelX.toFixed(1)}
+                          y={(labelY + 3).toFixed(1)}
+                          textAnchor="middle"
+                          className="hive-edge-pill-text"
+                        >
+                          {edge.count}
+                        </text>
+                      </>
+                    ) : null}
                     <title>{`${edge.source} → ${edge.target} : ${edge.count} échange(s), ${edge.resolved} résolu(s)`}</title>
                   </g>
                 );
@@ -505,29 +546,11 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                 const stat = deptStats.get(dept) ?? { sent: 0, received: 0, total: 0 };
                 const isSilo = stat.total === 0;
                 const isSelected = activeSelectedDept === dept;
-                const isDimmed =
-                  activeSelectedDept !== null && !connectedToSelected.has(dept);
+                const isDimmed = focusDept !== null && !connectedToFocus.has(dept);
 
-                const pts = hexPoints(pos.x, pos.y, hexRadius - 3);
-                const haloPts = hexPoints(pos.x, pos.y, hexRadius + 3);
+                const hexPath = roundedHexPath(pos.x, pos.y, hexRadius - 3, 7);
+                const haloPath = roundedHexPath(pos.x, pos.y, hexRadius + 3, 9);
                 const lines = splitLabel(dept);
-
-                const fillColor = isSelected
-                  ? "#E29B35"
-                  : isSilo
-                    ? "#FAF8F3"
-                    : "#1E293B";
-                const strokeColor = isSelected
-                  ? "#1E293B"
-                  : isSilo
-                    ? "#94A3B8"
-                    : "#334155";
-                const textColor = isSelected || isSilo ? "#1E293B" : "#FAF8F3";
-                const subTextColor = isSelected
-                  ? "#1E293B"
-                  : isSilo
-                    ? "#64748B"
-                    : "#E29B35";
 
                 return (
                   <g
@@ -536,54 +559,47 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
                     tabIndex={0}
                     aria-pressed={isSelected}
                     aria-label={`${dept}, ${stat.total} échanges`}
-                    className={`hive-hex ${isSilo ? "hive-hex-silo" : ""} ${isDimmed ? "hive-hex-dimmed" : ""}`.trim()}
-                    onClick={() => setSelectedDept((cur) => (cur === dept ? null : dept))}
+                    className={`hive-hex ${isSilo ? "hive-hex-silo" : ""} ${isSelected ? "hive-hex-selected" : ""} ${isDimmed ? "hive-hex-dimmed" : ""}`.trim()}
+                    onMouseEnter={() => setHoveredDept(dept)}
+                    onMouseLeave={() => setHoveredDept((cur) => (cur === dept ? null : cur))}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedDept((cur) => (cur === dept ? null : dept));
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
+                        e.stopPropagation();
                         setSelectedDept((cur) => (cur === dept ? null : dept));
                       }
                     }}
                   >
-                    {isSelected ? (
-                      <polygon
-                        points={haloPts}
-                        fill="none"
-                        stroke="#E29B35"
-                        strokeWidth="2.5"
-                        strokeOpacity="0.65"
-                      />
+                    {isSelected ? <path d={haloPath} className="hive-hex-halo" /> : null}
+                    <path d={hexPath} className="hive-hex-shape" />
+                    {!isSilo ? (
+                      <circle cx={pos.x} cy={pos.y - 31} r="2.2" className="hive-hex-dot" />
                     ) : null}
-                    <polygon
-                      points={pts}
-                      fill={fillColor}
-                      stroke={strokeColor}
-                      strokeWidth={isSelected ? 2.5 : isSilo ? 1.5 : 1.5}
-                      filter={isSilo ? undefined : "url(#hive-shadow)"}
-                    />
                     <text
                       x={pos.x}
-                      y={lines.length === 1 ? pos.y - 3 : pos.y - 10}
+                      y={lines.length === 1 ? pos.y - 2 : pos.y - 9}
                       textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      fill={textColor}
+                      className="hive-hex-title"
                     >
                       {lines.map((line, lIdx) => (
-                        <tspan key={lIdx} x={pos.x} dy={lIdx === 0 ? 0 : 11}>
+                        <tspan key={lIdx} x={pos.x} dy={lIdx === 0 ? 0 : 11.5}>
                           {line}
                         </tspan>
                       ))}
                     </text>
                     <text
                       x={pos.x}
-                      y={pos.y + (lines.length === 1 ? 15 : 20)}
+                      y={pos.y + (lines.length === 1 ? 16 : 20)}
                       textAnchor="middle"
-                      fontSize="8"
-                      fontWeight="600"
-                      fill={subTextColor}
+                      className="hive-hex-meta"
                     >
-                      {isSilo ? "Aucun échange" : `${stat.total} échange${stat.total > 1 ? "s" : ""}`}
+                      {isSilo
+                        ? "Aucun échange"
+                        : `${stat.total} échange${stat.total > 1 ? "s" : ""}`}
                     </text>
                     <title>
                       {dept} : {stat.sent} envoyé(s), {stat.received} reçu(s)
@@ -593,9 +609,24 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               })}
             </svg>
           </div>
+
+          <div className="hive-legend" aria-hidden="true">
+            <span className="hive-legend-item">
+              <span className="hive-legend-swatch hive-legend-line" />
+              Flux actif
+            </span>
+            <span className="hive-legend-item">
+              <span className="hive-legend-swatch hive-legend-active" />
+              Service actif
+            </span>
+            <span className="hive-legend-item">
+              <span className="hive-legend-swatch hive-legend-silo" />
+              Sans échange
+            </span>
+          </div>
         </div>
 
-        {/* Panneau de synthèse & extraction */}
+        {/* Panneau de synthèse épuré */}
         <aside className="hive-insights" aria-label="Synthèse des échanges">
           <div className="hive-kpis">
             <div className="hive-kpi-box">
@@ -603,7 +634,9 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
               <span className="hive-kpi-label">Échanges</span>
             </div>
             <div className="hive-kpi-box">
-              <span className="hive-kpi-value">{totalExchanges > 0 ? `${resolutionRate} %` : "-"}</span>
+              <span className="hive-kpi-value">
+                {totalExchanges > 0 ? `${resolutionRate} %` : "-"}
+              </span>
               <span className="hive-kpi-label">Résolus</span>
             </div>
             <div className="hive-kpi-box">
@@ -612,86 +645,89 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
             </div>
           </div>
 
-          {activeSelectedDept ? (
-            <div className="stack-sm">
-              <div className="row-between">
-                <strong>{activeSelectedDept}</strong>
-                <Badge tone="amber">
-                  {(deptStats.get(activeSelectedDept)?.sent ?? 0)} envoyés ·{" "}
-                  {(deptStats.get(activeSelectedDept)?.received ?? 0)} reçus
-                </Badge>
-              </div>
-              {selectedDeptPartners.length === 0 ? (
-                <small className="muted">
-                  Aucun échange avec un autre service sur ce filtre.
-                </small>
-              ) : (
-                <div className="hive-collab-list">
-                  <small className="muted">Principaux services partenaires</small>
-                  {selectedDeptPartners.slice(0, 4).map((p) => (
-                    <div key={p.partner} className="hive-collab-item">
-                      <div className="row-between">
-                        <strong>{p.partner}</strong>
-                        <span className="mono">{p.total}</span>
-                      </div>
-                      <progress
-                        className="apix-progress apix-progress-amber"
-                        value={p.total}
-                        max={Math.max(1, selectedDeptPartners[0]?.total ?? 1)}
-                      />
-                      <small className="muted">
-                        {p.sent} envoyé(s) · {p.received} reçu(s)
-                      </small>
-                    </div>
-                  ))}
+          <div className="hive-section">
+            {activeSelectedDept ? (
+              <div className="stack-sm">
+                <div className="row-between">
+                  <strong>{activeSelectedDept}</strong>
+                  <small className="mono muted">
+                    {deptStats.get(activeSelectedDept)?.sent ?? 0} env. ·{" "}
+                    {deptStats.get(activeSelectedDept)?.received ?? 0} reç.
+                  </small>
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="stack-sm">
-              <strong>Collaborations les plus actives</strong>
-              {aggregated.length === 0 ? (
-                <small className="muted">Aucun échange enregistré sur ce filtre.</small>
-              ) : (
-                <div className="hive-collab-list">
-                  {aggregated.slice(0, 3).map((e) => {
-                    const rate = e.count > 0 ? Math.round((e.resolved / e.count) * 100) : 0;
-                    return (
-                      <div key={`${e.source}-${e.target}`} className="hive-collab-item">
+                {selectedDeptPartners.length === 0 ? (
+                  <small className="muted">
+                    Aucun échange avec un autre service sur ce filtre.
+                  </small>
+                ) : (
+                  <div className="hive-collab-list">
+                    <small className="muted">Principaux services partenaires</small>
+                    {selectedDeptPartners.slice(0, 4).map((p) => (
+                      <div key={p.partner} className="hive-collab-row">
                         <div className="row-between">
-                          <small>
-                            <strong>{e.source}</strong> → <strong>{e.target}</strong>
-                          </small>
-                          <Badge tone="amber">{e.count}</Badge>
+                          <span className="hive-collab-name">{p.partner}</span>
+                          <span className="mono hive-collab-count">{p.total}</span>
                         </div>
                         <progress
-                          className="apix-progress apix-progress-amber"
-                          value={e.count}
-                          max={maxEdgeCount}
+                          className="apix-progress apix-progress-amber hive-progress"
+                          value={p.total}
+                          max={Math.max(1, selectedDeptPartners[0]?.total ?? 1)}
                         />
-                        <small className="muted">{rate} % résolus</small>
+                        <small className="muted">
+                          {p.sent} envoyé(s) · {p.received} reçu(s)
+                        </small>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="stack-sm">
+                <small className="hive-section-title">Collaborations les plus actives</small>
+                {aggregated.length === 0 ? (
+                  <small className="muted">Aucun échange enregistré sur ce filtre.</small>
+                ) : (
+                  <div className="hive-collab-list">
+                    {aggregated.slice(0, 3).map((e) => {
+                      const rate = e.count > 0 ? Math.round((e.resolved / e.count) * 100) : 0;
+                      return (
+                        <div key={`${e.source}-${e.target}`} className="hive-collab-row">
+                          <div className="row-between">
+                            <span className="hive-collab-name">
+                              {e.source} → {e.target}
+                            </span>
+                            <span className="mono hive-collab-count">{e.count}</span>
+                          </div>
+                          <progress
+                            className="apix-progress apix-progress-amber hive-progress"
+                            value={e.count}
+                            max={maxEdgeCount}
+                          />
+                          <small className="muted">{rate} % résolus</small>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {topTopics.length > 0 ? (
-            <div className="stack-xs">
-              <strong>Sujets les plus demandés</strong>
-              <div className="row">
+            <div className="hive-section stack-xs">
+              <small className="hive-section-title">Sujets les plus demandés</small>
+              <div className="hive-topics">
                 {topTopics.map(([topic, count]) => (
                   <button
                     key={topic}
                     type="button"
-                    className={activeSkillFilter === topic ? "primary btn-sm" : "btn-sm"}
+                    className={`hive-topic-chip ${activeSkillFilter === topic ? "hive-topic-chip-active" : ""}`.trim()}
                     onClick={() =>
                       setSkillFilter((cur) => (cur === topic ? "Tous" : topic))
                     }
                   >
-                    {topic} ({count})
+                    <span>{topic}</span>
+                    <span className="mono">{count}</span>
                   </button>
                 ))}
               </div>
@@ -699,9 +735,11 @@ export function HiveFlowGraph({ flows, departmentNames = [] }: HiveFlowGraphProp
           ) : null}
 
           {siloDepartments.length > 0 ? (
-            <div className="card-amber stack-xs">
-              <strong>Services sans échange ({siloDepartments.length})</strong>
-              <small className="text-secondary">{siloDepartments.join(", ")}</small>
+            <div className="hive-section hive-silo-note">
+              <small className="hive-silo-title">
+                Services sans échange ({siloDepartments.length})
+              </small>
+              <small className="muted">{siloDepartments.join(", ")}</small>
             </div>
           ) : null}
         </aside>
