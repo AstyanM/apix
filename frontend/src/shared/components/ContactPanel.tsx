@@ -15,7 +15,7 @@ const NO_PREFILL_CHANNELS = new Set<MessagingChannel>(["slack", "mattermost", "t
 export function ContactPanel({
   contact,
   onSelectChannel,
-  title = "Message pré-contextualisé",
+  title = "Pre-contextualized message",
 }: ContactPanelProps) {
   const { copied, copy } = useClipboard();
   const [draft, setDraft] = useState(contact.message);
@@ -24,7 +24,7 @@ export function ContactPanel({
     <div className="card-muted stack-sm">
       <div className="stack-xs">
         <strong>{title}</strong>
-        <small className="muted">Objet : {contact.subject}</small>
+        <small className="muted">Subject: {contact.subject}</small>
       </div>
       <textarea
         aria-label={title}
@@ -47,7 +47,7 @@ export function ContactPanel({
                 }}
               >
                 <Icon name={copied ? "check" : "copy"} size={14} />
-                <span>{copied ? "Copié ✓" : lnk.label}</span>
+                <span>{copied ? "Copied ✓" : lnk.label}</span>
               </button>
             );
           }
@@ -64,7 +64,7 @@ export function ContactPanel({
                 }}
               >
                 <Icon name="external-link" size={14} />
-                <span>Copier et ouvrir ({lnk.label})</span>
+                <span>Copy & open ({lnk.label})</span>
               </button>
             );
           }

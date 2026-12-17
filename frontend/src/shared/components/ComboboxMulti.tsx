@@ -23,11 +23,11 @@ interface ComboboxMultiProps {
  */
 export function ComboboxMulti({
   label,
-  placeholder = "Filtrer…",
+  placeholder = "Filter…",
   options,
   selectedIds,
   onChange,
-  emptyText = "Aucun résultat.",
+  emptyText = "No results.",
 }: ComboboxMultiProps) {
   const inputId = useId();
   const [search, setSearch] = useState("");
@@ -62,7 +62,7 @@ export function ComboboxMulti({
     <div className="combobox-wrap">
       <label className="field" htmlFor={inputId}>
         <span>
-          {label} ({selectedIds.length} sélectionné{selectedIds.length > 1 ? "s" : ""})
+          {label} ({selectedIds.length} selected)
         </span>
         <input
           id={inputId}
@@ -84,7 +84,7 @@ export function ComboboxMulti({
       </label>
 
       {selectedIds.length > 0 ? (
-        <div className="combobox-chips" aria-label={`${label} sélectionnés`}>
+        <div className="combobox-chips" aria-label={`Selected ${label}`}>
           {selectedIds.map((id) => {
             const opt = byId.get(id);
             const text = opt?.label ?? id;
@@ -94,7 +94,7 @@ export function ComboboxMulti({
                 <button
                   type="button"
                   className="combobox-chip-remove"
-                  aria-label={`Retirer ${text}`}
+                  aria-label={`Remove ${text}`}
                   onClick={() => toggle(id)}
                 >
                   <Icon name="x" size={12} />
@@ -134,10 +134,10 @@ export function ComboboxMulti({
           </div>
           <div className="row-between">
             <small className="muted">
-              {filtered.length} affiché(s) sur {options.length}
+              Showing {filtered.length} of {options.length}
             </small>
             <button type="button" className="btn-sm ghost" onClick={() => setOpen(false)}>
-              Fermer la liste
+              Close list
             </button>
           </div>
         </div>

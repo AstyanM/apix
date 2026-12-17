@@ -93,7 +93,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   });
 
   if (!resp.ok) {
-    let message = `Erreur HTTP ${resp.status}`;
+    let message = `HTTP Error ${resp.status}`;
     let code = "http_error";
     try {
       const payload = (await resp.json()) as {
@@ -124,5 +124,5 @@ export function getErrorMessage(err: unknown): string {
   if (err instanceof Error) {
     return err.message;
   }
-  return "Une erreur inattendue est survenue.";
+  return "An unexpected error occurred.";
 }

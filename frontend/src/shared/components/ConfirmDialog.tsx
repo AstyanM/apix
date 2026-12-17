@@ -24,8 +24,8 @@ export function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = "Confirmer",
-  cancelLabel = "Annuler",
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   tone = "danger",
   confirmDisabled = false,
   onConfirm,
@@ -98,7 +98,7 @@ export function ConfirmDialog({
             type="button"
             className="btn-icon ghost"
             onClick={onCancel}
-            aria-label="Fermer"
+            aria-label="Close"
           >
             <Icon name="x" size={16} />
           </button>

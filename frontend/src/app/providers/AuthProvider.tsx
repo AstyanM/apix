@@ -91,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error("AuthProvider manquant.");
+    throw new Error("Missing AuthProvider.");
   }
   return ctx;
 }

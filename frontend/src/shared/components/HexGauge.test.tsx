@@ -14,8 +14,8 @@ describe("HexGauge", () => {
     expect(filled).toHaveLength(3);
   });
 
-  it("shows 'Très pertinent' for score >= 0.85", () => {
+  it("shows 'Highly relevant' for score >= 0.85", () => {
     render(<HexGauge score={0.9} label="" />);
-    expect(screen.getByText("Très pertinent")).toBeInTheDocument();
+    expect(screen.getByText("Highly relevant")).toBeInTheDocument();
   });
 });

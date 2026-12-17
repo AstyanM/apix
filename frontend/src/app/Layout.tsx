@@ -47,11 +47,11 @@ interface LayoutProps {
 function availabilityShortLabel(status: AvailabilityStatus): string {
   switch (status) {
     case "open":
-      return "Disponible";
+      return "Available";
     case "urgent_only":
-      return "Urgences uniquement";
+      return "Urgent only";
     case "focus":
-      return "Mode Focus";
+      return "Focus mode";
   }
 }
 
@@ -130,21 +130,21 @@ export function Layout({
   };
 
   const searchItems: NavItem[] = [
-    { id: "ask", label: "Poser une question", icon: "search", visible: true },
+    { id: "ask", label: "Ask a question", icon: "search", visible: true },
     {
       id: "feedback",
-      label: "Mes échanges",
+      label: "My exchanges",
       icon: "messages",
       count: badges.openExchanges,
       visible: true,
     },
-    { id: "initiatives", label: "Projets & Idées", icon: "folder", visible: true },
+    { id: "initiatives", label: "Projects & Ideas", icon: "folder", visible: true },
   ];
 
   const personalItems: NavItem[] = [
     {
       id: "profile",
-      label: "Mon profil",
+      label: "My profile",
       icon: "shield",
       count: badges.pendingSkills,
       highlightCount: badges.pendingSkills > 0,
@@ -155,7 +155,7 @@ export function Layout({
   const governanceItems: NavItem[] = [
     {
       id: "manager",
-      label: "Espace Manager",
+      label: "Manager workspace",
       icon: "users",
       count: badges.pendingIdeas,
       highlightCount: badges.pendingIdeas > 0,
@@ -163,7 +163,7 @@ export function Layout({
     },
     {
       id: "admin",
-      label: "Config & Conformité",
+      label: "Config & Compliance",
       icon: "settings",
       visible: user.is_manager_or_admin,
     },
@@ -191,7 +191,7 @@ export function Layout({
                 {item.count && item.count > 0 ? (
                   <span
                     className={`sidebar-counter ${item.highlightCount ? "sidebar-counter-amber" : ""}`.trim()}
-                    aria-label={`${item.count} élément(s) en attente`}
+                    aria-label={`${item.count} pending item(s)`}
                   >
                     {item.count}
                   </span>
@@ -207,19 +207,19 @@ export function Layout({
   return (
     <>
       <a className="skip-link" href="#main-content">
-        Aller au contenu principal
+        Skip to main content
       </a>
 
-      {/* Bandeau Mode Démo épuré : uniquement 4 profils simples */}
+      {/* Clean demo mode banner: 4 simple representative profiles */}
       {isDemo ? (
-        <aside className="demo-banner" aria-label="Sélection du profil de démonstration">
+        <aside className="demo-banner" aria-label="Demo profile switcher">
           <div className="demo-banner-group">
-            <span className="demo-banner-pill">Démo</span>
-            <label htmlFor="dev-user-select">Profil :</label>
+            <span className="demo-banner-pill">Demo</span>
+            <label htmlFor="dev-user-select">Profile:</label>
             <select
               id="dev-user-select"
               className="demo-banner-select"
-              aria-label="Changer de profil de démonstration"
+              aria-label="Switch demo profile"
               value={user.id}
               onChange={(e) => onSwitchDevUser(e.target.value)}
             >
@@ -244,14 +244,14 @@ export function Layout({
 
         <aside
           className={`app-sidebar ${sidebarOpen ? "app-sidebar-open" : ""}`.trim()}
-          aria-label="Barre latérale de navigation"
+          aria-label="Navigation sidebar"
         >
           <div className="sidebar-header">
             <button
               type="button"
               className="sidebar-brand-btn"
               onClick={() => handleNav("ask")}
-              aria-label={`${config.app_title} : Accueil`}
+              aria-label={`${config.app_title}: Home`}
             >
               <ApixLogo
                 title={config.app_title}
@@ -264,8 +264,8 @@ export function Layout({
                 type="button"
                 className="sidebar-theme-btn"
                 onClick={onToggleTheme}
-                aria-label={theme === "dark" ? "Activer le thème clair" : "Activer le thème sombre"}
-                title={theme === "dark" ? "Thème clair" : "Thème sombre"}
+                aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                title={theme === "dark" ? "Light theme" : "Dark theme"}
               >
                 <Icon name={theme === "dark" ? "sun" : "moon"} size={15} />
               </button>
@@ -273,17 +273,17 @@ export function Layout({
                 type="button"
                 className="sidebar-theme-btn sidebar-close-mobile"
                 onClick={() => setSidebarOpen(false)}
-                aria-label="Fermer le menu"
+                aria-label="Close menu"
               >
                 <Icon name="x" size={16} />
               </button>
             </div>
           </div>
 
-          <nav className="sidebar-nav" aria-label="Navigation principale">
-            {renderGroup("Recherche", searchItems)}
-            {renderGroup("Mon espace", personalItems)}
-            {renderGroup("Gouvernance", governanceItems)}
+          <nav className="sidebar-nav" aria-label="Primary navigation">
+            {renderGroup("Search", searchItems)}
+            {renderGroup("Personal", personalItems)}
+            {renderGroup("Governance", governanceItems)}
           </nav>
 
           <div className="sidebar-footer">
@@ -291,7 +291,7 @@ export function Layout({
               type="button"
               className="sidebar-user-btn"
               onClick={() => handleNav("profile")}
-              title="Ouvrir mon profil"
+              title="Open my profile"
             >
               <AvatarHex name={user.full_name} size="sm" />
               <span className="sidebar-user-meta">
@@ -315,7 +315,7 @@ export function Layout({
             <button
               type="button"
               className="btn-icon"
-              aria-label="Ouvrir la navigation"
+              aria-label="Open navigation"
               onClick={() => setSidebarOpen(true)}
             >
               <Icon name="menu" size={18} />
@@ -324,7 +324,7 @@ export function Layout({
             <button
               type="button"
               className="btn-icon"
-              aria-label={theme === "dark" ? "Activer le thème clair" : "Activer le thème sombre"}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
               onClick={onToggleTheme}
             >
               <Icon name={theme === "dark" ? "sun" : "moon"} size={16} />

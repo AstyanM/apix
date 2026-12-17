@@ -8,19 +8,19 @@ interface HexGaugeProps {
 }
 
 function labelForScore(score: number): string {
-  if (score >= 0.85) return "Très pertinent";
-  if (score >= 0.7) return "Pertinent";
-  if (score >= 0.5) return "Moyennement pertinent";
-  if (score >= 0.3) return "Peu pertinent";
-  return "Faiblement pertinent";
+  if (score >= 0.85) return "Highly relevant";
+  if (score >= 0.7) return "Relevant";
+  if (score >= 0.5) return "Moderately relevant";
+  if (score >= 0.3) return "Slightly relevant";
+  return "Low relevance";
 }
 
 function relativeLabelForScore(score: number, topScore: number): string {
   if (topScore <= 0) return labelForScore(score);
   const ratio = score / topScore;
-  if (ratio >= 0.85) return "Très pertinent";
-  if (ratio >= 0.6) return "Pertinent";
-  return "Piste complémentaire";
+  if (ratio >= 0.85) return "Highly relevant";
+  if (ratio >= 0.6) return "Relevant";
+  return "Additional lead";
 }
 
 /**
@@ -40,8 +40,8 @@ export function HexGauge({ score, label, topScore }: HexGaugeProps) {
     <span
       className="hex-gauge"
       role="img"
-      aria-label={`Score ${score.toFixed(3)} : ${qualitativeLabel}`}
-      title={`Score exact : ${score.toFixed(3)}`}
+      aria-label={`Score ${score.toFixed(3)}: ${qualitativeLabel}`}
+      title={`Exact score: ${score.toFixed(3)}`}
     >
       <span className="hex-gauge-label">{qualitativeLabel}</span>
       {Array.from({ length: 5 }, (_, i) => (

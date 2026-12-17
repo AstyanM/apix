@@ -15,7 +15,7 @@ export function SkeletonCard() {
 }
 
 /** Liste de squelettes annoncée de façon accessible aux lecteurs d'écran. */
-export function SkeletonList({ count = 3, label = "Chargement en cours…" }: SkeletonListProps) {
+export function SkeletonList({ count = 3, label = "Loading…" }: SkeletonListProps) {
   return (
     <div className="stack" role="status" aria-live="polite" aria-label={label}>
       <span className="sr-only">{label}</span>

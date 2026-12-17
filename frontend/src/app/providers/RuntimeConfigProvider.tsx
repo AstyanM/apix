@@ -44,7 +44,7 @@ export function RuntimeConfigProvider({ children }: { children: ReactNode }) {
 export function useRuntimeConfig(): PublicRuntimeConfig {
   const ctx = useContext(RuntimeConfigContext);
   if (!ctx || !ctx.config) {
-    throw new Error("useRuntimeConfig doit être utilisé après chargement de la config runtime.");
+    throw new Error("useRuntimeConfig must be used after the runtime config is loaded.");
   }
   return ctx.config;
 }
@@ -52,7 +52,7 @@ export function useRuntimeConfig(): PublicRuntimeConfig {
 export function useRuntimeConfigState(): RuntimeConfigContextValue {
   const ctx = useContext(RuntimeConfigContext);
   if (!ctx) {
-    throw new Error("RuntimeConfigProvider manquant.");
+    throw new Error("Missing RuntimeConfigProvider.");
   }
   return ctx;
 }

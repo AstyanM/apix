@@ -6,7 +6,7 @@ export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("fr-FR", {
+  return d.toLocaleDateString("en-US", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -17,7 +17,7 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("fr-FR", {
+  return d.toLocaleString("en-US", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -30,7 +30,7 @@ export function formatDateTimeUtc(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("fr-FR", {
+  return d.toLocaleString("en-US", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -41,7 +41,7 @@ export function formatDateTimeUtc(iso: string | null | undefined): string {
 }
 
 export function formatPercent(score: number): string {
-  return `${Math.round(score * 100)} %`;
+  return `${Math.round(score * 100)}%`;
 }
 
 export function visibilityLabel(v: VisibilityLevel): string {
@@ -49,31 +49,31 @@ export function visibilityLabel(v: VisibilityLevel): string {
     case "public":
       return "Public";
     case "summary_only":
-      return "Résumé seul";
+      return "Summary only";
     case "restricted":
-      return "Restreint (ACL)";
+      return "Restricted (ACL)";
   }
 }
 
 export function urgencyLabel(level: UrgencyLevel): string {
   switch (level) {
     case "normal":
-      return "Normale";
+      return "Normal";
     case "high":
-      return "Prioritaire";
+      return "Priority";
     case "critical":
-      return "Urgence critique";
+      return "Critical urgency";
   }
 }
 
 export function roleLabel(role: UserRole): string {
   const map: Record<UserRole, string> = {
-    intern: "Stagiaire",
-    employee: "Collaborateur",
+    intern: "Intern",
+    employee: "Employee",
     expert: "Expert",
     manager: "Manager",
-    director: "Directeur",
-    admin: "Administrateur",
+    director: "Director",
+    admin: "Administrator",
   };
   return map[role];
 }
@@ -81,17 +81,17 @@ export function roleLabel(role: UserRole): string {
 export function questionStatusLabel(status: QuestionStatus | string): string {
   switch (status) {
     case "open":
-      return "Ouverte";
+      return "Open";
     case "sent":
-      return "Envoyée";
+      return "Sent";
     case "rerouted":
-      return "Redirigée";
+      return "Rerouted";
     case "resolved":
-      return "Résolue";
+      return "Resolved";
     case "unresolved":
-      return "Non résolue";
+      return "Unresolved";
     case "unknown":
-      return "Ne sait pas";
+      return "Unknown";
     default:
       return status;
   }

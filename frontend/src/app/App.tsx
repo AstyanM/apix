@@ -100,7 +100,7 @@ function AppContent() {
     return (
       <main className="app-main-centered stack">
         <ApixLogo size={36} />
-        <p className="muted">Chargement de la configuration…</p>
+        <p className="muted">Loading configuration…</p>
       </main>
     );
   }
@@ -109,11 +109,11 @@ function AppContent() {
       <main className="app-main-centered stack">
         <ApixLogo size={36} />
         <Alert tone="error">
-          Impossible de charger la configuration : {cfgError ?? "indisponible"}.
+          Unable to load configuration: {cfgError ?? "unavailable"}.
         </Alert>
         <div>
           <button type="button" className="primary" onClick={() => void reloadCfg()}>
-            Réessayer
+            Retry
           </button>
         </div>
       </main>
@@ -123,7 +123,7 @@ function AppContent() {
     return (
       <main className="app-main-centered stack">
         <ApixLogo title={config.app_title} subtitle={config.organization_name} size={36} />
-        <p className="muted">Initialisation de la session…</p>
+        <p className="muted">Initializing session…</p>
       </main>
     );
   }
@@ -132,11 +132,11 @@ function AppContent() {
       <main className="app-main-centered stack">
         <ApixLogo title={config.app_title} subtitle={config.organization_name} size={36} />
         <Alert tone="error">
-          Authentification requise ou base non initialisée : {authError ?? "utilisateur absent"}.
+          Authentication required or database not initialized: {authError ?? "user missing"}.
         </Alert>
         <div>
           <button type="button" className="primary" onClick={() => void refreshUser()}>
-            Réessayer
+            Retry
           </button>
         </div>
       </main>

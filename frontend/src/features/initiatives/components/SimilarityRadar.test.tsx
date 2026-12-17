@@ -52,7 +52,7 @@ describe("SimilarityRadar", () => {
     expect(screen.getByText(/Doublons probables \(1\)/)).toBeInTheDocument();
     expect(screen.getByText(/Non conforme ITAR/)).toBeInTheDocument();
     expect(screen.getByText(/Synergies potentielles \(1\)/)).toBeInTheDocument();
-    expect(screen.getByText("91 %")).toBeInTheDocument();
-    expect(screen.getByText("76 %")).toBeInTheDocument();
+    expect(screen.getByText("91%")).toBeInTheDocument();
+    expect(screen.getByText("76%")).toBeInTheDocument();
   });
 });

@@ -17,11 +17,11 @@ const CHANNELS_WITHOUT_PREFILL = new Set<MessagingChannel>(["slack", "mattermost
 
 const CHANNEL_DISPLAY_NAME: Record<MessagingChannel, string> = {
   teams: "Teams",
-  mailto: "E-mail",
+  mailto: "Email",
   slack: "Slack",
   mattermost: "Mattermost",
   tchap: "Tchap",
-  copy: "Copier",
+  copy: "Copy",
 };
 
 function buildUrlWithEditedMessage(
@@ -107,7 +107,7 @@ export function ContactModal({
   const handleCopyOnly = async () => {
     await copy(draftMessage);
     onConfirmChannel?.("copy");
-    toast.push(`Message copié dans le presse-papiers pour ${targetName}.`, "ok");
+    toast.push(`Message copied to clipboard for ${targetName}.`, "ok");
   };
 
   const handleCopyAndOpen = async () => {
@@ -115,7 +115,7 @@ export function ContactModal({
     await copy(draftMessage);
     onConfirmChannel?.(activeLink.channel);
     toast.push(
-      `Message copié : collez-le dans ${CHANNEL_DISPLAY_NAME[activeLink.channel]} (Ctrl+V).`,
+      `Message copied: paste it into ${CHANNEL_DISPLAY_NAME[activeLink.channel]} (Ctrl+V).`,
       "ok",
     );
     window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -137,20 +137,20 @@ export function ContactModal({
       >
         <div className="row-between-top">
           <div className="stack-xs">
-            <h2 id={titleId}>Contacter {targetName}</h2>
-            <small className="muted">Objet : {contact.subject}</small>
+            <h2 id={titleId}>Contact {targetName}</h2>
+            <small className="muted">Subject: {contact.subject}</small>
           </div>
           <button
             type="button"
             className="btn-icon ghost"
             onClick={onClose}
-            aria-label="Fermer la fenêtre de contact"
+            aria-label="Close contact dialog"
           >
             <Icon name="x" size={18} />
           </button>
         </div>
 
-        <div className="tabs" role="tablist" aria-label="Canal de messagerie">
+        <div className="tabs" role="tablist" aria-label="Messaging channel">
           {contact.links.map((lnk) => (
             <button
               key={lnk.channel}
@@ -165,7 +165,7 @@ export function ContactModal({
         </div>
 
         <label className="field">
-          <span>Message contextualisé (modifiable avant envoi)</span>
+          <span>Contextualized message (editable before sending)</span>
           <textarea
             className="contact-message-editor"
             value={draftMessage}
@@ -176,15 +176,14 @@ export function ContactModal({
 
         {needsManualPaste ? (
           <Alert tone="info">
-            {CHANNEL_DISPLAY_NAME[activeLink.channel]} ne supporte pas le pré-remplissage direct
-            par lien : le bouton ci-dessous copie automatiquement votre message avant d&apos;ouvrir
-            l&apos;application.
+            {CHANNEL_DISPLAY_NAME[activeLink.channel]} does not support direct URL pre-filling:
+            the button below automatically copies your message before opening the app.
           </Alert>
         ) : null}
 
         <div className="modal-footer">
           <button type="button" onClick={onClose}>
-            Fermer
+            Close
           </button>
           <button
             type="button"
@@ -192,13 +191,13 @@ export function ContactModal({
             onClick={() => void handleCopyOnly()}
           >
             <Icon name={copied ? "check" : "copy"} size={15} />
-            <span>{copied ? "Copié ✓" : "Copier le message"}</span>
+            <span>{copied ? "Copied ✓" : "Copy message"}</span>
           </button>
           {activeLink && !activeLink.is_copy_only && targetUrl ? (
             needsManualPaste ? (
               <button type="button" className="primary" onClick={() => void handleCopyAndOpen()}>
                 <Icon name="external-link" size={15} />
-                <span>Copier et ouvrir {CHANNEL_DISPLAY_NAME[activeLink.channel]}</span>
+                <span>Copy & open {CHANNEL_DISPLAY_NAME[activeLink.channel]}</span>
               </button>
             ) : (
               <a
@@ -209,7 +208,7 @@ export function ContactModal({
                 onClick={() => onConfirmChannel?.(activeLink.channel)}
               >
                 <Icon name={activeLink.channel === "mailto" ? "mail" : "external-link"} size={15} />
-                <span>Ouvrir dans {CHANNEL_DISPLAY_NAME[activeLink.channel]}</span>
+                <span>Open in {CHANNEL_DISPLAY_NAME[activeLink.channel]}</span>
               </a>
             )
           ) : null}

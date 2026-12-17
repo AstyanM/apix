@@ -140,12 +140,12 @@ export function Drawer({
             className="drawer-resize-handle no-print"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Redimensionner le panneau"
+            aria-label="Resize panel"
             aria-valuemin={0}
             aria-valuemax={MAX_WIDTH_STEP}
             aria-valuenow={widthStep}
             tabIndex={0}
-            title="Glisser pour ajuster la largeur"
+            title="Drag to adjust width"
             onPointerDown={startResize}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft") {
@@ -166,8 +166,8 @@ export function Drawer({
           </div>
           <div className="row-nowrap no-print">
             {resizable ? (
-              <label className="drawer-width-control" htmlFor={sliderId} title="Ajuster la largeur">
-                <span>Largeur</span>
+              <label className="drawer-width-control" htmlFor={sliderId} title="Adjust width">
+                <span>Width</span>
                 <input
                   id={sliderId}
                   type="range"
@@ -177,7 +177,7 @@ export function Drawer({
                   step={1}
                   value={widthStep}
                   onChange={(e) => setWidthStep(Number(e.target.value))}
-                  aria-label="Largeur du panneau"
+                  aria-label="Panel width"
                 />
               </label>
             ) : null}
@@ -186,8 +186,8 @@ export function Drawer({
               type="button"
               className="btn-icon ghost"
               onClick={onClose}
-              aria-label="Fermer le panneau"
-              title="Fermer (Échap)"
+              aria-label="Close panel"
+              title="Close (Esc)"
             >
               <Icon name="x" size={18} />
             </button>

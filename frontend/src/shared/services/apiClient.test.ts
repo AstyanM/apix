@@ -86,7 +86,7 @@ describe("apiClient", () => {
     );
     expect(await apiRequest<undefined>("/noop", { method: "DELETE" })).toBeUndefined();
     expect(getErrorMessage(new Error("Boom"))).toBe("Boom");
-    expect(getErrorMessage("non-error")).toBe("Une erreur inattendue est survenue.");
+    expect(getErrorMessage("non-error")).toBe("An unexpected error occurred.");
   });
 
   it("préfixe correctement les URLs API selon BASE_URL (racine ou sous-chemin)", () => {

@@ -25,10 +25,10 @@ export function AirGappedBadge({ appTitle = "Apix" }: AirGappedBadgeProps) {
           aria-hidden="true"
         />
         {online ? (
-          <span>Mode local actif</span>
+          <span>Local mode active</span>
         ) : (
           <strong className="air-gapped-offline-label">
-            Hors ligne : {appTitle} reste opérationnel
+            Offline: {appTitle} remains operational
           </strong>
         )}
       </span>

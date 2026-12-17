@@ -62,11 +62,11 @@ describe("Drawer & ConfirmDialog", () => {
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveClass("drawer-w-3");
 
-    const slider = screen.getByRole("slider", { name: "Largeur du panneau" });
+    const slider = screen.getByRole("slider", { name: "Panel width" });
     fireEvent.change(slider, { target: { value: "8" } });
     expect(dialog).toHaveClass("drawer-w-8");
 
-    const separator = screen.getByRole("separator", { name: "Redimensionner le panneau" });
+    const separator = screen.getByRole("separator", { name: "Resize panel" });
     fireEvent.keyDown(separator, { key: "ArrowLeft" });
     expect(dialog).toHaveClass("drawer-w-9");
 
@@ -119,7 +119,7 @@ describe("ComboboxMulti", () => {
     fireEvent.click(screen.getByRole("option", { name: /Audit SBOM/ }));
     expect(onChange).toHaveBeenCalledWith(["1", "2"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retirer Infrastructure PKI" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Infrastructure PKI" }));
     expect(onChange).toHaveBeenCalledWith([]);
   });
 });
@@ -151,8 +151,8 @@ describe("ContactModal", () => {
     expect(editor).toHaveValue("Bonjour Julien, merci !");
 
     fireEvent.click(screen.getByRole("tab", { name: "Slack" }));
-    expect(screen.getByText(/ne supporte pas le pré-remplissage direct/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Copier et ouvrir Slack/ })).toBeInTheDocument();
+    expect(screen.getByText(/does not support direct URL pre-filling/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Copy & open Slack/ })).toBeInTheDocument();
   });
 });
 
